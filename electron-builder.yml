@@ -34,5 +34,5 @@ linux:
   category: Game
 publish:
   provider: github
-  owner: imarriaga20
+  owner: Lyonn23
   repo: NRLauncher
