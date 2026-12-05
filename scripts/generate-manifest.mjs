@@ -49,7 +49,7 @@ function walkDir(rootDir, currentDir, results = []) {
 const args = parseArgs(process.argv)
 const sourceDir = path.resolve(args.dir || process.cwd())
 const baseUrl = (
-  args['base-url'] || 'https://raw.githubusercontent.com/imarriaga20/Ninja-s-Rise-Proyect/main'
+  args['base-url'] || 'https://raw.githubusercontent.com/imarriaga20/NRModpack-Client/main'
 ).replace(/\/+$/, '')
 const outPath = path.resolve(args.out || path.join(sourceDir, 'manifest.json'))
 const packVersion = args.version || '1.0.0'
