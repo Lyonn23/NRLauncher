@@ -177,7 +177,7 @@ export function App(): JSX.Element {
           links={manifest.links}
         />
 
-        <main className="flex-1 flex flex-col overflow-hidden bg-obsidian-900">
+        <main key={activeTab} className="nr-view-enter flex-1 flex flex-col overflow-hidden bg-obsidian-900">
           {activeTab === 'home' && (
             <HomeView
               profile={selectedProfile}

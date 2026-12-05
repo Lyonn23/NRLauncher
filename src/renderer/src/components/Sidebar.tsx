@@ -141,7 +141,7 @@ export function Sidebar({
             {links.discord && (
               <button
                 onClick={() => window.nrAPI.openExternal(links.discord!)}
-                className="w-full px-3.5 py-3 rounded-xl bg-[#5865F2]/20 hover:bg-[#5865F2]/30 border border-[#5865F2]/45 hover:border-[#7984F5] flex items-center justify-between gap-3 transition-all group"
+                className="nr-btn-press nr-card-lift w-full px-3.5 py-3 rounded-xl bg-[#5865F2]/20 hover:bg-[#5865F2]/30 border border-[#5865F2]/45 hover:border-[#7984F5] flex items-center justify-between gap-3 group"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <span className="w-8 h-8 rounded-lg bg-[#5865F2] flex items-center justify-center shrink-0 shadow-sm">
@@ -167,7 +167,7 @@ export function Sidebar({
             {links.website && (
               <button
                 onClick={() => window.nrAPI.openExternal(links.website!)}
-                className="w-full px-3.5 py-3 rounded-xl bg-crimson-500/15 hover:bg-crimson-500/25 border border-crimson-500/35 hover:border-crimson-400 flex items-center justify-between gap-3 transition-all group"
+                className="nr-btn-press nr-card-lift w-full px-3.5 py-3 rounded-xl bg-crimson-500/15 hover:bg-crimson-500/25 border border-crimson-500/35 hover:border-crimson-400 flex items-center justify-between gap-3 group"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <span className="w-8 h-8 rounded-lg bg-crimson-600/90 flex items-center justify-center shrink-0 shadow-sm">
@@ -189,7 +189,7 @@ export function Sidebar({
             {links.store && (
               <button
                 onClick={() => window.nrAPI.openExternal(links.store!)}
-                className="w-full px-3.5 py-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 hover:border-gold-400 flex items-center justify-between gap-3 transition-all group"
+                className="nr-btn-press nr-card-lift w-full px-3.5 py-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 hover:border-gold-400 flex items-center justify-between gap-3 group"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <span className="w-8 h-8 rounded-lg bg-gold-500 flex items-center justify-center shrink-0 shadow-sm">

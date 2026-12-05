@@ -55,8 +55,8 @@ export function AccountModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-obsidian-850 border border-obsidian-600 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="nr-modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="nr-modal-panel w-full max-w-md bg-obsidian-850 border border-obsidian-600 rounded-2xl shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-obsidian-700">
           <div>
             <h2 className="text-base font-bold text-ivory-100">Cuentas de Jugador</h2>
