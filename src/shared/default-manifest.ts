@@ -41,7 +41,7 @@ export const DEFAULT_MANIFEST: LauncherManifest = {
       minecraftVersion: '1.12.2',
       loader: {
         type: 'forge',
-        version: '14.23.5.2860'
+        version: '14.23.5.2864'
       },
       javaVersion: 8,
       recommendedRamMb: 4096,

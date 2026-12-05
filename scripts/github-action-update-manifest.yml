@@ -11,8 +11,17 @@ on:
       - 'mods/**'
       - 'config/**'
       - 'scripts/**'
+      - 'fancymenu_data/**'
+      - 'fancymenu_setups/**'
+      - 'customnpcs/**'
+      - 'patchouli_books/**'
+      - 'infinity-data/**'
       - 'resourcepacks/**'
       - 'shaderpacks/**'
+      - 'datapacks/**'
+      - 'options.txt'
+      - 'optionsof.txt'
+      - 'servers.dat'
   workflow_dispatch:
 
 permissions:

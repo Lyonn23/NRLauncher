@@ -1,4 +1,4 @@
-export const LAUNCHER_CONFIG = {
+﻿export const LAUNCHER_CONFIG = {
   appName: 'NRLauncher',
   brandName: "Ninja's Rise",
   /**
@@ -7,7 +7,7 @@ export const LAUNCHER_CONFIG = {
    * NRLauncher will automatically pick up all modpack updates from here.
    */
   defaultManifestUrl:
-    'https://raw.githubusercontent.com/imarriaga20/Ninja-s-Rise-Proyect/main/manifest.json',
-  modsRepoUrl: 'https://github.com/imarriaga20/Ninja-s-Rise-Proyect',
+    'https://raw.githubusercontent.com/imarriaga20/NRModpack-Client/main/manifest.json',
+  modsRepoUrl: 'https://github.com/imarriaga20/NRModpack-Client',
   defaultDataFolderName: '.nrlauncher'
 } as const

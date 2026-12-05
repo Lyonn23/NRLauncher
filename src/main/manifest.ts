@@ -127,8 +127,11 @@ export async function syncProfileFiles(
     const absPath = join(instanceDir, relNorm)
     expectedPaths.add(absPath.toLowerCase())
 
-    let needsDownload = !existsSync(absPath)
-    if (!needsDownload && item.sha256) {
+    const fileExists = existsSync(absPath)
+    let needsDownload = !fileExists
+    if (fileExists && item.onlyIfMissing) {
+      needsDownload = false
+    } else if (!needsDownload && item.sha256) {
       const currentHash = await hashFileSha256(absPath)
       needsDownload = currentHash.toLowerCase() !== item.sha256.toLowerCase()
     }

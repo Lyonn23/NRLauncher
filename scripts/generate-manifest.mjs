@@ -56,13 +56,38 @@ const packVersion = args.version || '1.0.0'
 const serverHost = args.host || ''
 const serverPort = Number(args.port || 25565)
 
-const includeFolders = ['mods', 'config', 'scripts', 'resourcepacks', 'shaderpacks']
+const includeFolders = [
+  'mods',
+  'config',
+  'scripts',
+  'fancymenu_data',
+  'fancymenu_setups',
+  'customnpcs',
+  'patchouli_books',
+  'infinity-data',
+  'resourcepacks',
+  'shaderpacks',
+  'datapacks'
+]
+
+const defaultOnlyRootFiles = ['options.txt', 'optionsof.txt', 'optionsshaders.txt', 'servers.dat']
+
+function isIgnoredFile(relPath) {
+  const lower = relPath.toLowerCase()
+  const base = path.basename(lower)
+  if (base === '.ds_store' || base === 'thumbs.db') return true
+  if (lower.includes('.bak') || lower.endsWith('.badpos')) return true
+  if (base.startsWith('player-') && base.endsWith('.cfg')) return true
+  return false
+}
+
 const files = []
 
 for (const folder of includeFolders) {
   const folderPath = path.join(sourceDir, folder)
   const found = walkDir(sourceDir, folderPath)
   for (const item of found) {
+    if (isIgnoredFile(item.rel)) continue
     const stat = fs.statSync(item.fullPath)
     const encodedPath = item.rel
       .split('/')
@@ -76,6 +101,20 @@ for (const folder of includeFolders) {
       required: true
     })
   }
+}
+
+for (const rootFile of defaultOnlyRootFiles) {
+  const fullPath = path.join(sourceDir, rootFile)
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) continue
+  const stat = fs.statSync(fullPath)
+  files.push({
+    path: rootFile,
+    url: `${baseUrl}/${encodeURIComponent(rootFile)}`,
+    sha256: sha256File(fullPath),
+    size: stat.size,
+    required: false,
+    onlyIfMissing: true
+  })
 }
 
 const manifest = {
@@ -106,7 +145,7 @@ const manifest = {
       minecraftVersion: '1.12.2',
       loader: {
         type: 'forge',
-        version: '14.23.5.2860'
+        version: '14.23.5.2864'
       },
       javaVersion: 8,
       recommendedRamMb: 4096,
@@ -116,7 +155,7 @@ const manifest = {
         autoConnect: Boolean(serverHost)
       },
       tags: ['1.12.2', 'Forge', 'CatServer', 'Java 8'],
-      managedDirs: ['mods'],
+      managedDirs: ['mods', 'fancymenu_data', 'fancymenu_setups'],
       files,
       status: serverHost ? 'active' : 'development'
     }

@@ -11,6 +11,8 @@ export interface ManifestFile {
   size?: number
   /** Whether the file is mandatory */
   required?: boolean
+  /** If true, download only when the file does not exist locally (preserves player settings) */
+  onlyIfMissing?: boolean
 }
 
 export interface ModpackProfile {
