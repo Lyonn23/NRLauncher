@@ -7,11 +7,12 @@ import {
   ShieldCheck,
   ChevronRight,
   Globe,
-  MessageCircle,
-  ShoppingBag
+  ShoppingBag,
+  ExternalLink
 } from 'lucide-react'
 import { Account, LauncherManifest, ModpackProfile } from '@shared/types'
 import logoUrl from '../assets/logo.png'
+import discordIconUrl from '../assets/discord.png'
 
 export type NavTab = 'home' | 'mods' | 'console' | 'settings'
 
@@ -128,43 +129,90 @@ export function Sidebar({
             })}
           </div>
         </div>
+
+        {/* Community Links (positioned right below Modpacks) */}
+        <div className="flex flex-col gap-2">
+          <div className="px-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-ivory-500">
+              Comunidad
+            </span>
+          </div>
+          <div className="flex flex-col gap-2">
+            {links.discord && (
+              <button
+                onClick={() => window.nrAPI.openExternal(links.discord!)}
+                className="w-full px-3.5 py-3 rounded-xl bg-[#5865F2]/20 hover:bg-[#5865F2]/30 border border-[#5865F2]/45 hover:border-[#7984F5] flex items-center justify-between gap-3 transition-all group"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-[#5865F2] flex items-center justify-center shrink-0 shadow-sm">
+                    <img
+                      src={discordIconUrl}
+                      alt="Discord"
+                      className="w-5 h-5 object-contain"
+                    />
+                  </span>
+                  <span className="text-left min-w-0">
+                    <span className="block text-sm font-bold text-ivory-100 leading-tight">
+                      Discord
+                    </span>
+                    <span className="block text-[11px] text-ivory-300 truncate">
+                      Únete al servidor
+                    </span>
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-[#99A3FF] group-hover:text-white transition-colors shrink-0" />
+              </button>
+            )}
+
+            {links.website && (
+              <button
+                onClick={() => window.nrAPI.openExternal(links.website!)}
+                className="w-full px-3.5 py-3 rounded-xl bg-crimson-500/15 hover:bg-crimson-500/25 border border-crimson-500/35 hover:border-crimson-400 flex items-center justify-between gap-3 transition-all group"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-crimson-600/90 flex items-center justify-center shrink-0 shadow-sm">
+                    <Globe className="w-4 h-4 text-white" />
+                  </span>
+                  <span className="text-left min-w-0">
+                    <span className="block text-sm font-bold text-ivory-100 leading-tight">
+                      Página Web
+                    </span>
+                    <span className="block text-[11px] text-ivory-300 truncate">
+                      ninjasrise.com
+                    </span>
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-crimson-400 group-hover:text-ivory-100 transition-colors shrink-0" />
+              </button>
+            )}
+
+            {links.store && (
+              <button
+                onClick={() => window.nrAPI.openExternal(links.store!)}
+                className="w-full px-3.5 py-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 hover:border-gold-400 flex items-center justify-between gap-3 transition-all group"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-gold-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <ShoppingBag className="w-4 h-4 text-obsidian-950" />
+                  </span>
+                  <span className="text-left min-w-0">
+                    <span className="block text-sm font-bold text-gold-300 leading-tight">
+                      Tienda
+                    </span>
+                    <span className="block text-[11px] text-ivory-300 truncate">
+                      Rangos y mejoras
+                    </span>
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-gold-400 group-hover:text-gold-300 transition-colors shrink-0" />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Community Links + Account Footer */}
-      <div className="p-3 border-t border-obsidian-700/80 bg-obsidian-900/60 flex flex-col gap-2.5">
-        <div className="grid grid-cols-3 gap-1.5">
-          {links.website && (
-            <button
-              onClick={() => window.nrAPI.openExternal(links.website!)}
-              title="Página Web — ninjasrise.com"
-              className="py-1.5 px-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 text-[11px] font-medium text-ivory-300 hover:text-ivory-100 flex items-center justify-center gap-1 transition-colors"
-            >
-              <Globe className="w-3.5 h-3.5 text-crimson-400 shrink-0" />
-              <span>Web</span>
-            </button>
-          )}
-          {links.discord && (
-            <button
-              onClick={() => window.nrAPI.openExternal(links.discord!)}
-              title="Unirse al Discord de Ninja's Rise"
-              className="py-1.5 px-2 rounded-lg bg-[#5865F2]/15 hover:bg-[#5865F2]/25 border border-[#5865F2]/35 text-[11px] font-medium text-ivory-200 flex items-center justify-center gap-1 transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#7984F5] shrink-0" />
-              <span>Discord</span>
-            </button>
-          )}
-          {links.store && (
-            <button
-              onClick={() => window.nrAPI.openExternal(links.store!)}
-              title="Tienda oficial de Ninja's Rise"
-              className="py-1.5 px-2 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-[11px] font-medium text-gold-300 flex items-center justify-center gap-1 transition-colors"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-              <span>Tienda</span>
-            </button>
-          )}
-        </div>
-
+      {/* Account Footer */}
+      <div className="p-3 border-t border-obsidian-700/80 bg-obsidian-900/60">
         <button
           onClick={onOpenAccountModal}
           className="w-full flex items-center gap-3 p-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 transition-all group"

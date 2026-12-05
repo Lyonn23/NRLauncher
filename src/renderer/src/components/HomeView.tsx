@@ -7,7 +7,6 @@ import {
   WifiOff,
   Wrench,
   Sparkles,
-  MessageCircle,
   ShoppingBag
 } from 'lucide-react'
 import {
@@ -18,6 +17,7 @@ import {
   ServerStatus
 } from '@shared/types'
 import logoUrl from '../assets/logo.png'
+import discordIconUrl from '../assets/discord.png'
 
 interface HomeViewProps {
   profile: ModpackProfile
@@ -79,38 +79,38 @@ export function HomeView({
 
               <p className="text-sm text-ivory-300 leading-relaxed">{profile.description}</p>
 
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <button
                   onClick={() => window.nrAPI.openProfileFolder(profile.id)}
-                  className="px-3 py-1.5 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-medium text-ivory-200 flex items-center gap-1.5 transition-colors"
+                  className="px-3.5 py-2 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-ivory-200 flex items-center gap-2 transition-colors"
                 >
-                  <FolderOpen className="w-3.5 h-3.5 text-gold-400" />
+                  <FolderOpen className="w-4 h-4 text-gold-400" />
                   Carpeta del Modpack
                 </button>
-                {manifest.links.website && (
-                  <button
-                    onClick={() => window.nrAPI.openExternal(manifest.links.website!)}
-                    className="px-3 py-1.5 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 hover:border-crimson-500/50 text-xs font-medium text-ivory-200 flex items-center gap-1.5 transition-colors"
-                  >
-                    <Globe className="w-3.5 h-3.5 text-crimson-400" />
-                    Página Web
-                  </button>
-                )}
                 {manifest.links.discord && (
                   <button
                     onClick={() => window.nrAPI.openExternal(manifest.links.discord!)}
-                    className="px-3 py-1.5 rounded-lg bg-[#5865F2]/15 hover:bg-[#5865F2]/25 border border-[#5865F2]/40 text-xs font-medium text-ivory-100 flex items-center gap-1.5 transition-colors"
+                    className="px-3.5 py-2 rounded-lg bg-[#5865F2]/20 hover:bg-[#5865F2]/30 border border-[#5865F2]/45 text-xs font-semibold text-ivory-100 flex items-center gap-2 transition-colors"
                   >
-                    <MessageCircle className="w-3.5 h-3.5 text-[#7984F5]" />
+                    <img src={discordIconUrl} alt="Discord" className="w-4 h-4 object-contain" />
                     Discord
+                  </button>
+                )}
+                {manifest.links.website && (
+                  <button
+                    onClick={() => window.nrAPI.openExternal(manifest.links.website!)}
+                    className="px-3.5 py-2 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 hover:border-crimson-500/50 text-xs font-semibold text-ivory-200 flex items-center gap-2 transition-colors"
+                  >
+                    <Globe className="w-4 h-4 text-crimson-400" />
+                    Página Web
                   </button>
                 )}
                 {manifest.links.store && (
                   <button
                     onClick={() => window.nrAPI.openExternal(manifest.links.store!)}
-                    className="px-3 py-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-semibold text-gold-300 flex items-center gap-1.5 transition-colors"
+                    className="px-3.5 py-2 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-semibold text-gold-300 flex items-center gap-2 transition-colors"
                   >
-                    <ShoppingBag className="w-3.5 h-3.5 text-gold-400" />
+                    <ShoppingBag className="w-4 h-4 text-gold-400" />
                     Tienda
                   </button>
                 )}
