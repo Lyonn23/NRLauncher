@@ -180,8 +180,8 @@ export function App(): JSX.Element {
               </>
             ) : (
               <>
-                <RefreshCw className="w-3.5 h-3.5 text-gold-400" />
-                NRLauncher v{updaterStatus.version} listo para instalar
+                <RefreshCw className="w-3.5 h-3.5 text-gold-400 animate-spin" />
+                NRLauncher v{updaterStatus.version} descargado — instalando actualización automáticamente...
               </>
             )}
           </span>

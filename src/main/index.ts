@@ -7,7 +7,7 @@ import { getStore } from './store'
 import { createOfflineAccount, loginWithMicrosoft } from './auth'
 import { fetchManifest } from './manifest'
 import { queryServerStatus } from './server-status'
-import { killActiveGame, launchProfile } from './minecraft'
+import { isGameRunning, killActiveGame, launchProfile } from './minecraft'
 import {
   LaunchProgress,
   LauncherSettings,
@@ -56,8 +56,15 @@ function setupAutoUpdater(): void {
   })
 
   autoUpdater.on('update-downloaded', (info) => {
-    sendLog('info', `NRLauncher v${info.version} descargado y listo para instalar.`)
+    sendLog('info', `NRLauncher v${info.version} descargado. Instalando actualización...`)
     sendUpdaterStatus({ state: 'downloaded', version: info.version })
+    if (!isGameRunning()) {
+      setTimeout(() => {
+        if (!isGameRunning()) {
+          autoUpdater.quitAndInstall(true, true)
+        }
+      }, 2500)
+    }
   })
 
   autoUpdater.on('error', (err) => {
@@ -74,6 +81,7 @@ function createWindow(): void {
     show: false,
     frame: false,
     backgroundColor: '#0C0A0A',
+    icon: join(__dirname, '../../build/icon.png'),
     title: "NRLauncher — Ninja's Rise",
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -252,6 +260,9 @@ if (!gotSingleInstanceLock) {
       autoUpdater.checkForUpdates().catch(() => {
         // Ignore update errors when offline
       })
+      setInterval(() => {
+        autoUpdater.checkForUpdates().catch(() => {})
+      }, 1000 * 60 * 30)
     }
 
     app.on('activate', () => {
