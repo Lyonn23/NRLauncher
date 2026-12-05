@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Play,
   Square,
@@ -26,6 +27,13 @@ import {
   ServerStatus
 } from '@shared/types'
 import { NavTab } from './Sidebar'
+import slide0 from '../assets/slides/slide-0.jpg'
+import slide1 from '../assets/slides/slide-1.jpg'
+import slide2 from '../assets/slides/slide-2.jpg'
+import slide3 from '../assets/slides/slide-3.jpg'
+import slide4 from '../assets/slides/slide-4.jpg'
+
+const HERO_SLIDES = [slide0, slide1, slide2, slide3, slide4]
 
 interface HomeViewProps {
   profile: ModpackProfile
@@ -52,6 +60,15 @@ export function HomeView({
   onOpenAccountModal,
   onNavigateTab
 }: HomeViewProps): JSX.Element {
+  const [slideIndex, setSlideIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)
+    }, 7000)
+    return () => clearInterval(timer)
+  }, [])
+
   const isBusy =
     progress.stage === 'java' ||
     progress.stage === 'sync' ||
@@ -64,8 +81,22 @@ export function HomeView({
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Main Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
-        {/* Animated Atmospheric Hero */}
+        {/* Cinematic Animated Hero */}
         <section className="nr-stagger-1 relative rounded-2xl border border-obsidian-600/90 nr-hero-backdrop p-6 overflow-hidden shadow-2xl">
+          {/* Crossfading Background Artwork */}
+          {HERO_SLIDES.map((src, idx) => (
+            <img
+              key={idx}
+              src={src}
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 pointer-events-none ${
+                idx === slideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+              }`}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-r from-obsidian-950/95 via-obsidian-950/75 to-obsidian-950/35 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-obsidian-950/40 pointer-events-none" />
           <div className="nr-aura-crimson absolute -right-14 -top-14 w-80 h-80 rounded-full bg-crimson-500/20 blur-3xl pointer-events-none" />
           <div className="nr-aura-gold absolute -left-14 -bottom-16 w-72 h-72 rounded-full bg-gold-500/14 blur-3xl pointer-events-none" />
 
