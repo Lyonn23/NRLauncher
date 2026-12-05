@@ -7,7 +7,8 @@ import {
   LogEntry,
   ModpackProfile,
   ServerStatus,
-  SystemInfo
+  SystemInfo,
+  UpdaterStatus
 } from '@shared/types'
 
 const nrAPI = {
@@ -64,6 +65,10 @@ const nrAPI = {
     ipcRenderer.invoke('game:launch', profile),
   stopGame: (): Promise<boolean> => ipcRenderer.invoke('game:stop'),
 
+  // Auto-updater
+  installUpdateNow: (): Promise<void> => ipcRenderer.invoke('updater:install-now'),
+  checkForUpdates: (): Promise<void> => ipcRenderer.invoke('updater:check'),
+
   // Subscriptions
   onLaunchProgress: (callback: (progress: LaunchProgress) => void): (() => void) => {
     const listener = (_: Electron.IpcRendererEvent, data: LaunchProgress): void => callback(data)
@@ -74,6 +79,11 @@ const nrAPI = {
     const listener = (_: Electron.IpcRendererEvent, data: LogEntry): void => callback(data)
     ipcRenderer.on('game:log', listener)
     return () => ipcRenderer.removeListener('game:log', listener)
+  },
+  onUpdaterStatus: (callback: (status: UpdaterStatus) => void): (() => void) => {
+    const listener = (_: Electron.IpcRendererEvent, data: UpdaterStatus): void => callback(data)
+    ipcRenderer.on('updater:status', listener)
+    return () => ipcRenderer.removeListener('updater:status', listener)
   }
 }
 

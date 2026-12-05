@@ -113,3 +113,11 @@ export interface SystemInfo {
   arch: string
   appVersion: string
 }
+
+export interface UpdaterStatus {
+  state: 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
+  version?: string
+  percent?: number
+  message?: string
+}
+

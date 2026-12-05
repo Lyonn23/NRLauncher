@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Download, RefreshCw } from 'lucide-react'
 import {
   Account,
   LauncherManifest,
@@ -6,7 +7,8 @@ import {
   LaunchProgress,
   LogEntry,
   ServerStatus,
-  SystemInfo
+  SystemInfo,
+  UpdaterStatus
 } from '@shared/types'
 import { DEFAULT_MANIFEST } from '@shared/default-manifest'
 import { TitleBar } from './components/TitleBar'
@@ -39,6 +41,7 @@ export function App(): JSX.Element {
   })
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [unreadErrors, setUnreadErrors] = useState(0)
+  const [updaterStatus, setUpdaterStatus] = useState<UpdaterStatus>({ state: 'idle' })
 
   const selectedProfile = useMemo(
     () => manifest.profiles.find((p) => p.id === selectedProfileId) || manifest.profiles[0],
@@ -91,9 +94,11 @@ export function App(): JSX.Element {
         setUnreadErrors((n) => n + 1)
       }
     })
+    const unsubUpdater = window.nrAPI.onUpdaterStatus((st) => setUpdaterStatus(st))
     return () => {
       unsubProgress()
       unsubLog()
+      unsubUpdater()
     }
   }, [loadManifest])
 
@@ -163,6 +168,33 @@ export function App(): JSX.Element {
         onRefreshManifest={loadManifest}
         refreshing={refreshingManifest}
       />
+
+      {(updaterStatus.state === 'downloading' || updaterStatus.state === 'downloaded') && (
+        <div className="px-4 py-2 bg-gradient-to-r from-crimson-950 via-obsidian-850 to-crimson-950 border-b border-gold-500/40 flex items-center justify-between text-xs shrink-0">
+          <span className="flex items-center gap-2 text-ivory-100 font-medium">
+            {updaterStatus.state === 'downloading' ? (
+              <>
+                <Download className="w-3.5 h-3.5 text-gold-400 animate-bounce" />
+                Descargando actualización de NRLauncher
+                {updaterStatus.percent !== undefined ? ` (${updaterStatus.percent}%)` : ''}...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 text-gold-400" />
+                NRLauncher v{updaterStatus.version} listo para instalar
+              </>
+            )}
+          </span>
+          {updaterStatus.state === 'downloaded' && (
+            <button
+              onClick={() => window.nrAPI.installUpdateNow()}
+              className="nr-btn-press px-3 py-1 rounded-md bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-[11px] uppercase tracking-wide"
+            >
+              Reiniciar e instalar
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         <Sidebar

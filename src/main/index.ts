@@ -8,7 +8,13 @@ import { createOfflineAccount, loginWithMicrosoft } from './auth'
 import { fetchManifest } from './manifest'
 import { queryServerStatus } from './server-status'
 import { killActiveGame, launchProfile } from './minecraft'
-import { LaunchProgress, LauncherSettings, LogEntry, ModpackProfile } from '@shared/types'
+import {
+  LaunchProgress,
+  LauncherSettings,
+  LogEntry,
+  ModpackProfile,
+  UpdaterStatus
+} from '@shared/types'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -23,6 +29,40 @@ function sendLog(level: LogEntry['level'], message: string): void {
     message
   }
   mainWindow?.webContents.send('game:log', entry)
+}
+
+function sendUpdaterStatus(status: UpdaterStatus): void {
+  mainWindow?.webContents.send('updater:status', status)
+}
+
+function setupAutoUpdater(): void {
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+
+  autoUpdater.on('checking-for-update', () => {
+    sendUpdaterStatus({ state: 'checking' })
+  })
+
+  autoUpdater.on('update-available', (info) => {
+    sendLog('info', `Nueva versión de NRLauncher disponible: v${info.version}`)
+    sendUpdaterStatus({ state: 'available', version: info.version })
+  })
+
+  autoUpdater.on('download-progress', (progressObj) => {
+    sendUpdaterStatus({
+      state: 'downloading',
+      percent: Math.round(progressObj.percent)
+    })
+  })
+
+  autoUpdater.on('update-downloaded', (info) => {
+    sendLog('info', `NRLauncher v${info.version} descargado y listo para instalar.`)
+    sendUpdaterStatus({ state: 'downloaded', version: info.version })
+  })
+
+  autoUpdater.on('error', (err) => {
+    sendUpdaterStatus({ state: 'error', message: err.message })
+  })
 }
 
 function createWindow(): void {
@@ -178,22 +218,47 @@ function registerIpcHandlers(): void {
     }
     return stopped
   })
+
+  // Auto-updater controls
+  ipcMain.handle('updater:check', async () => {
+    if (app.isPackaged) {
+      await autoUpdater.checkForUpdates().catch(() => {})
+    }
+  })
+
+  ipcMain.handle('updater:install-now', () => {
+    autoUpdater.quitAndInstall(false, true)
+  })
 }
 
-app.whenReady().then(() => {
-  registerIpcHandlers()
-  createWindow()
-
-  if (app.isPackaged) {
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {
-      // Ignore update errors when offline
-    })
-  }
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+const gotSingleInstanceLock = app.requestSingleInstanceLock()
+if (!gotSingleInstanceLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.show()
+      mainWindow.focus()
+    }
   })
-})
+
+  app.whenReady().then(() => {
+    registerIpcHandlers()
+    createWindow()
+
+    if (app.isPackaged) {
+      setupAutoUpdater()
+      autoUpdater.checkForUpdates().catch(() => {
+        // Ignore update errors when offline
+      })
+    }
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
