@@ -14,6 +14,9 @@ files:
   - '!scripts/*'
 asarUnpack:
   - resources/**
+extraResources:
+  - from: build/icon.png
+    to: icon.png
 win:
   executableName: NRLauncher
   signAndEditExecutable: false

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, nativeImage, shell } from 'electron'
 import { join } from 'path'
 import { mkdirSync } from 'fs'
 import os from 'os'
@@ -72,7 +72,15 @@ function setupAutoUpdater(): void {
   })
 }
 
+function getWindowIcon(): Electron.NativeImage {
+  const iconPath = app.isPackaged
+    ? join(process.resourcesPath, 'icon.png')
+    : join(__dirname, '../../build/icon.png')
+  return nativeImage.createFromPath(iconPath)
+}
+
 function createWindow(): void {
+  const windowIcon = getWindowIcon()
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 720,
@@ -81,7 +89,7 @@ function createWindow(): void {
     show: false,
     frame: false,
     backgroundColor: '#0C0A0A',
-    icon: join(__dirname, '../../build/icon.png'),
+    icon: windowIcon,
     title: "NRLauncher — Ninja's Rise",
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
