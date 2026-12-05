@@ -16,13 +16,13 @@
     "generate:manifest": "node scripts/generate-manifest.mjs"
   },
   "dependencies": {
-    "@xmcl/core": "^0.49.0",
-    "@xmcl/installer": "^0.49.0",
+    "@xmcl/core": "^2.16.3",
+    "@xmcl/installer": "^6.4.0",
     "electron-updater": "^6.3.9",
     "extract-zip": "^2.0.1",
     "lucide-react": "^0.468.0",
     "minecraft-server-util": "^5.5.2",
-    "msmc": "^5.0.0"
+    "msmc": "^5.0.5"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

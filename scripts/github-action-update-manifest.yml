@@ -1,0 +1,43 @@
+# Copia este archivo a:
+# Ninja-s-Rise-Proyect/.github/workflows/update-manifest.yml
+# junto con scripts/generate-manifest.mjs en el repo de mods.
+
+name: Actualizar manifest.json
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mods/**'
+      - 'config/**'
+      - 'scripts/**'
+      - 'resourcepacks/**'
+      - 'shaderpacks/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generar manifest.json
+        run: |
+          node scripts/generate-manifest.mjs \
+            --dir . \
+            --base-url "https://raw.githubusercontent.com/${{ github.repository }}/main" \
+            --out manifest.json
+
+      - name: Guardar cambios si manifest.json cambió
+        run: |
+          git config user.name "NRLauncher Bot"
+          git config user.email "bot@ninjasrise.local"
+          git add manifest.json
+          git diff --cached --quiet || (git commit -m "chore: actualizar manifest.json" && git push)
