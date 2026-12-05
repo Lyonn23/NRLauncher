@@ -129,7 +129,19 @@ export function App(): JSX.Element {
   const handleLaunch = async (): Promise<void> => {
     if (!selectedProfile) return
     try {
-      await window.nrAPI.launchGame(selectedProfile)
+      setProgress({
+        stage: 'sync',
+        message: 'Comprobando actualizaciones del modpack...',
+        percent: 3
+      })
+      const latest = await window.nrAPI.getManifest()
+      setManifest(latest.manifest)
+      setManifestSource(latest.source)
+      const freshProfile =
+        latest.manifest.profiles.find((p) => p.id === selectedProfile.id) ||
+        latest.manifest.profiles[0] ||
+        selectedProfile
+      await window.nrAPI.launchGame(freshProfile)
     } catch {
       // Progress and console already show the error
     }
@@ -172,10 +184,12 @@ export function App(): JSX.Element {
               manifest={manifest}
               serverStatus={serverStatus}
               account={activeAccount}
+              settings={settings}
               progress={progress}
               onLaunch={handleLaunch}
               onStop={() => window.nrAPI.stopGame()}
               onOpenAccountModal={() => setAccountModalOpen(true)}
+              onNavigateTab={handleSelectTab}
             />
           )}
           {activeTab === 'mods' && <ModsView profile={selectedProfile} />}
