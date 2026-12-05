@@ -56,7 +56,9 @@ async function ensureForgeArtifact(
   const loadersDir = join(dataDir, 'loaders')
   mkdirSync(loadersDir, { recursive: true })
   const minor = parseInt(mcVersion.split('.')[1] ?? '0', 10)
-  const useUniversal = minor < 13
+  const buildNum = parseInt(forgeVersion.split('.').pop() ?? '0', 10)
+  // MCLC expects -installer.jar (contains version.json & install_profile.json) for Forge 1.12.2 (2851+) and 1.13+
+  const useUniversal = minor < 12 || (mcVersion === '1.12.2' && buildNum > 0 && buildNum <= 2847)
   const artifactType = useUniversal ? 'universal' : 'installer'
   const fileName = `forge-${mcVersion}-${forgeVersion}-${artifactType}.jar`
   const targetPath = join(loadersDir, fileName)
@@ -221,6 +223,11 @@ export async function launchProfile(
       width: settings.width,
       height: settings.height,
       fullscreen: settings.fullscreen
+    },
+    overrides: {
+      url: {
+        mavenForge: 'https://maven.minecraftforge.net/'
+      }
     },
     customArgs
   }
