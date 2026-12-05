@@ -17,8 +17,11 @@ asarUnpack:
 extraResources:
   - from: build/icon.png
     to: icon.png
+  - from: build/icon.ico
+    to: icon.ico
 win:
   executableName: NRLauncher
+  icon: build/icon.ico
   signAndEditExecutable: false
   target:
     - nsis

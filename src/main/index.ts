@@ -73,13 +73,17 @@ function setupAutoUpdater(): void {
 }
 
 function getWindowIcon(): Electron.NativeImage {
+  const iconFile = process.platform === 'win32' ? 'icon.ico' : 'icon.png'
   const iconPath = app.isPackaged
-    ? join(process.resourcesPath, 'icon.png')
-    : join(__dirname, '../../build/icon.png')
+    ? join(process.resourcesPath, iconFile)
+    : join(__dirname, `../../build/${iconFile}`)
   return nativeImage.createFromPath(iconPath)
 }
 
 function createWindow(): void {
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.ninjasrise.launcher')
+  }
   const windowIcon = getWindowIcon()
   mainWindow = new BrowserWindow({
     width: 1180,
@@ -98,6 +102,9 @@ function createWindow(): void {
       sandbox: false
     }
   })
+  if (process.platform === 'win32' && !windowIcon.isEmpty()) {
+    mainWindow.setIcon(windowIcon)
+  }
 
   mainWindow.on('ready-to-show', () => {
     mainWindow?.show()
