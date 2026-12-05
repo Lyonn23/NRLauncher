@@ -1,4 +1,4 @@
-﻿export const LAUNCHER_CONFIG = {
+export const LAUNCHER_CONFIG = {
   appName: 'NRLauncher',
   brandName: "Ninja's Rise",
   /**
