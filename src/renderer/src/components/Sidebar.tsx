@@ -1,5 +1,16 @@
-import { Home, Package, Settings, Terminal, User, ShieldCheck, ChevronRight } from 'lucide-react'
-import { Account, ModpackProfile } from '@shared/types'
+import {
+  Home,
+  Package,
+  Settings,
+  Terminal,
+  User,
+  ShieldCheck,
+  ChevronRight,
+  Globe,
+  MessageCircle,
+  ShoppingBag
+} from 'lucide-react'
+import { Account, LauncherManifest, ModpackProfile } from '@shared/types'
 import logoUrl from '../assets/logo.png'
 
 export type NavTab = 'home' | 'mods' | 'console' | 'settings'
@@ -13,6 +24,7 @@ interface SidebarProps {
   activeAccount: Account | null
   onOpenAccountModal: () => void
   unreadErrors: number
+  links: LauncherManifest['links']
 }
 
 export function Sidebar({
@@ -23,7 +35,8 @@ export function Sidebar({
   onSelectProfile,
   activeAccount,
   onOpenAccountModal,
-  unreadErrors
+  unreadErrors,
+  links
 }: SidebarProps): JSX.Element {
   const navItems: { id: NavTab; label: string; icon: typeof Home; badge?: number }[] = [
     { id: 'home', label: 'Inicio', icon: Home },
@@ -117,8 +130,41 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Account Footer */}
-      <div className="p-3 border-t border-obsidian-700/80 bg-obsidian-900/60">
+      {/* Community Links + Account Footer */}
+      <div className="p-3 border-t border-obsidian-700/80 bg-obsidian-900/60 flex flex-col gap-2.5">
+        <div className="grid grid-cols-3 gap-1.5">
+          {links.website && (
+            <button
+              onClick={() => window.nrAPI.openExternal(links.website!)}
+              title="Página Web — ninjasrise.com"
+              className="py-1.5 px-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 text-[11px] font-medium text-ivory-300 hover:text-ivory-100 flex items-center justify-center gap-1 transition-colors"
+            >
+              <Globe className="w-3.5 h-3.5 text-crimson-400 shrink-0" />
+              <span>Web</span>
+            </button>
+          )}
+          {links.discord && (
+            <button
+              onClick={() => window.nrAPI.openExternal(links.discord!)}
+              title="Unirse al Discord de Ninja's Rise"
+              className="py-1.5 px-2 rounded-lg bg-[#5865F2]/15 hover:bg-[#5865F2]/25 border border-[#5865F2]/35 text-[11px] font-medium text-ivory-200 flex items-center justify-center gap-1 transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-[#7984F5] shrink-0" />
+              <span>Discord</span>
+            </button>
+          )}
+          {links.store && (
+            <button
+              onClick={() => window.nrAPI.openExternal(links.store!)}
+              title="Tienda oficial de Ninja's Rise"
+              className="py-1.5 px-2 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-[11px] font-medium text-gold-300 flex items-center justify-center gap-1 transition-colors"
+            >
+              <ShoppingBag className="w-3.5 h-3.5 text-gold-400 shrink-0" />
+              <span>Tienda</span>
+            </button>
+          )}
+        </div>
+
         <button
           onClick={onOpenAccountModal}
           className="w-full flex items-center gap-3 p-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 transition-all group"

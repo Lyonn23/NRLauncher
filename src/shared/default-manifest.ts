@@ -8,9 +8,9 @@ export const DEFAULT_MANIFEST: LauncherManifest = {
   manifestVersion: 1,
   updatedAt: '2026-12-04T00:00:00.000Z',
   links: {
-    website: 'https://github.com/imarriaga20/Ninja-s-Rise-Proyect',
-    discord: '',
-    store: ''
+    website: 'https://ninjasrise.com',
+    discord: 'https://discord.com/invite/btfUdFeqmn',
+    store: 'https://ninjariseshop.tip4serv.com'
   },
   news: [
     {

@@ -7,7 +7,8 @@ import {
   WifiOff,
   Wrench,
   Sparkles,
-  ExternalLink
+  MessageCircle,
+  ShoppingBag
 } from 'lucide-react'
 import {
   Account,
@@ -89,19 +90,28 @@ export function HomeView({
                 {manifest.links.website && (
                   <button
                     onClick={() => window.nrAPI.openExternal(manifest.links.website!)}
-                    className="px-3 py-1.5 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-medium text-ivory-200 flex items-center gap-1.5 transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 hover:border-crimson-500/50 text-xs font-medium text-ivory-200 flex items-center gap-1.5 transition-colors"
                   >
                     <Globe className="w-3.5 h-3.5 text-crimson-400" />
-                    Web / Repo
+                    Página Web
                   </button>
                 )}
                 {manifest.links.discord && (
                   <button
                     onClick={() => window.nrAPI.openExternal(manifest.links.discord!)}
-                    className="px-3 py-1.5 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-medium text-ivory-200 flex items-center gap-1.5 transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-[#5865F2]/15 hover:bg-[#5865F2]/25 border border-[#5865F2]/40 text-xs font-medium text-ivory-100 flex items-center gap-1.5 transition-colors"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-gold-400" />
+                    <MessageCircle className="w-3.5 h-3.5 text-[#7984F5]" />
                     Discord
+                  </button>
+                )}
+                {manifest.links.store && (
+                  <button
+                    onClick={() => window.nrAPI.openExternal(manifest.links.store!)}
+                    className="px-3 py-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-semibold text-gold-300 flex items-center gap-1.5 transition-colors"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5 text-gold-400" />
+                    Tienda
                   </button>
                 )}
               </div>

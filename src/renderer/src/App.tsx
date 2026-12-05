@@ -162,6 +162,7 @@ export function App(): JSX.Element {
           activeAccount={activeAccount}
           onOpenAccountModal={() => setAccountModalOpen(true)}
           unreadErrors={unreadErrors}
+          links={manifest.links}
         />
 
         <main className="flex-1 flex flex-col overflow-hidden bg-obsidian-900">
