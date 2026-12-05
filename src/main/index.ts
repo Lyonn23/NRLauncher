@@ -1,0 +1,202 @@
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { join } from 'path'
+import { mkdirSync } from 'fs'
+import os from 'os'
+import { autoUpdater } from 'electron-updater'
+import { getStore } from './store'
+import { createOfflineAccount, loginWithMicrosoft } from './auth'
+import { fetchManifest } from './manifest'
+import { queryServerStatus } from './server-status'
+import { killActiveGame, launchProfile } from './minecraft'
+import { LaunchProgress, LauncherSettings, LogEntry, ModpackProfile } from '@shared/types'
+
+let mainWindow: BrowserWindow | null = null
+
+function sendProgress(progress: LaunchProgress): void {
+  mainWindow?.webContents.send('game:progress', progress)
+}
+
+function sendLog(level: LogEntry['level'], message: string): void {
+  const entry: LogEntry = {
+    timestamp: new Date().toLocaleTimeString('es-ES', { hour12: false }),
+    level,
+    message
+  }
+  mainWindow?.webContents.send('game:log', entry)
+}
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1180,
+    height: 720,
+    minWidth: 980,
+    minHeight: 620,
+    show: false,
+    frame: false,
+    backgroundColor: '#0C0A0A',
+    title: "NRLauncher — Ninja's Rise",
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+
+  mainWindow.on('ready-to-show', () => {
+    mainWindow?.show()
+  })
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
+  } else {
+    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+}
+
+function registerIpcHandlers(): void {
+  // Window controls
+  ipcMain.handle('window:minimize', () => mainWindow?.minimize())
+  ipcMain.handle('window:maximize', () => {
+    if (!mainWindow) return
+    if (mainWindow.isMaximized()) mainWindow.unmaximize()
+    else mainWindow.maximize()
+  })
+  ipcMain.handle('window:close', () => mainWindow?.close())
+
+  // System & shell
+  ipcMain.handle('system:info', () => ({
+    totalMemoryMb: Math.floor(os.totalmem() / (1024 * 1024)),
+    platform: process.platform,
+    arch: process.arch,
+    appVersion: app.getVersion()
+  }))
+
+  ipcMain.handle('shell:open-external', async (_e, url: string) => {
+    if (url && /^https?:\/\//i.test(url)) {
+      await shell.openExternal(url)
+    }
+  })
+
+  ipcMain.handle('shell:open-profile-folder', async (_e, profileId: string) => {
+    const dir = join(getStore().getSettings().dataDir, 'instances', profileId)
+    mkdirSync(dir, { recursive: true })
+    await shell.openPath(dir)
+  })
+
+  ipcMain.handle('shell:open-data-folder', async () => {
+    const dir = getStore().getSettings().dataDir
+    mkdirSync(dir, { recursive: true })
+    await shell.openPath(dir)
+  })
+
+  // Settings
+  ipcMain.handle('settings:get', () => getStore().getSettings())
+  ipcMain.handle('settings:update', (_e, partial: Partial<LauncherSettings>) =>
+    getStore().updateSettings(partial)
+  )
+
+  // Accounts
+  ipcMain.handle('auth:get-accounts', () => getStore().getAccounts())
+  ipcMain.handle('auth:login-offline', (_e, username: string) => {
+    const account = createOfflineAccount(username)
+    sendLog('info', `Cuenta offline añadida: ${account.username}`)
+    return getStore().upsertAccount(account)
+  })
+  ipcMain.handle('auth:login-microsoft', async () => {
+    const account = await loginWithMicrosoft()
+    sendLog('info', `Sesión de Microsoft iniciada: ${account.username}`)
+    return getStore().upsertAccount(account)
+  })
+  ipcMain.handle('auth:set-active', (_e, accountId: string) =>
+    getStore().setActiveAccount(accountId)
+  )
+  ipcMain.handle('auth:remove', (_e, accountId: string) => getStore().removeAccount(accountId))
+
+  // Manifest
+  ipcMain.handle('manifest:get', async () => {
+    const settings = getStore().getSettings()
+    const { manifest, source } = await fetchManifest(settings.manifestUrl, settings.dataDir)
+    const selectedProfileId = getStore().getSelectedProfileId()
+    return { manifest, source, selectedProfileId }
+  })
+
+  ipcMain.handle('manifest:select-profile', (_e, profileId: string) => {
+    getStore().setSelectedProfileId(profileId)
+  })
+
+  // Server status
+  ipcMain.handle('server:status', (_e, host?: string, port?: number) =>
+    queryServerStatus(host, port)
+  )
+
+  // Launch game
+  ipcMain.handle('game:launch', async (_e, profile: ModpackProfile) => {
+    const store = getStore()
+    const settings = store.getSettings()
+    const { accounts, activeAccountId } = store.getAccounts()
+    const account = accounts.find((a) => a.id === activeAccountId)
+
+    if (!account) {
+      throw new Error('Primero debes iniciar sesión o crear un perfil de jugador.')
+    }
+
+    try {
+      await launchProfile(profile, account, settings, {
+        onProgress: (progress) => {
+          sendProgress(progress)
+          if (progress.stage === 'running' && settings.closeOnLaunch) {
+            mainWindow?.hide()
+          }
+        },
+        onLog: sendLog,
+        onGameExit: () => {
+          sendProgress({ stage: 'idle', message: 'Listo para jugar', percent: 0 })
+          if (settings.closeOnLaunch) {
+            mainWindow?.show()
+          }
+        }
+      })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      sendLog('error', `Error al iniciar: ${message}`)
+      sendProgress({ stage: 'error', message, percent: 0 })
+      throw err
+    }
+  })
+
+  ipcMain.handle('game:stop', () => {
+    const stopped = killActiveGame()
+    if (stopped) {
+      sendLog('warn', 'Proceso de Minecraft detenido manualmente.')
+      sendProgress({ stage: 'idle', message: 'Detenido', percent: 0 })
+    }
+    return stopped
+  })
+}
+
+app.whenReady().then(() => {
+  registerIpcHandlers()
+  createWindow()
+
+  if (app.isPackaged) {
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {
+      // Ignore update errors when offline
+    })
+  }
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})

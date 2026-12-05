@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+}
+
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e2222;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4a1010;
+}
+
+/* Subtle crimson-gold atmospheric backdrop */
+.nr-hero-backdrop {
+  background:
+    radial-gradient(ellipse 75% 60% at 80% 10%, rgba(217, 38, 38, 0.22), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 15% 90%, rgba(245, 179, 22, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(22, 18, 18, 0.92) 0%, rgba(12, 10, 10, 0.98) 100%);
+}

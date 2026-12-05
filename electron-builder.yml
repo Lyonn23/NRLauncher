@@ -1,0 +1,38 @@
+appId: com.ninjasrise.launcher
+productName: NRLauncher
+directories:
+  buildResources: build
+  output: dist
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!scripts/*'
+asarUnpack:
+  - resources/**
+win:
+  executableName: NRLauncher
+  target:
+    - nsis
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: NRLauncher
+  uninstallDisplayName: NRLauncher
+  createDesktopShortcut: always
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target:
+    - dmg
+  category: public.app-category.games
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Game
+publish:
+  provider: github
+  owner: imarriaga20
+  repo: NRLauncher
