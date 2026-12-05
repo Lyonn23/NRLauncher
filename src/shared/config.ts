@@ -7,7 +7,7 @@
    * NRLauncher will automatically pick up all modpack updates from here.
    */
   defaultManifestUrl:
-    'https://raw.githubusercontent.com/imarriaga20/NRModpack-Client/main/manifest.json',
-  modsRepoUrl: 'https://github.com/imarriaga20/NRModpack-Client',
+    'https://raw.githubusercontent.com/Lyonn23/NRModpack-Client/main/manifest.json',
+  modsRepoUrl: 'https://github.com/Lyonn23/NRModpack-Client',
   defaultDataFolderName: '.nrlauncher'
 } as const

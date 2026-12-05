@@ -68,8 +68,15 @@ class LauncherStore {
     try {
       const raw = readFileSync(this.filePath, 'utf-8')
       const parsed = JSON.parse(raw) as Partial<PersistedState>
+      const mergedSettings = { ...defaults.settings, ...(parsed.settings || {}) }
+      if (
+        mergedSettings.manifestUrl.includes('imarriaga20/Ninja-s-Rise-Proyect') ||
+        mergedSettings.manifestUrl.includes('imarriaga20/NRModpack-Client')
+      ) {
+        mergedSettings.manifestUrl = LAUNCHER_CONFIG.defaultManifestUrl
+      }
       return {
-        settings: { ...defaults.settings, ...(parsed.settings || {}) },
+        settings: mergedSettings,
         accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
         activeAccountId: parsed.activeAccountId ?? null,
         selectedProfileId: parsed.selectedProfileId ?? null
