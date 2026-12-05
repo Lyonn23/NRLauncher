@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Play,
   Square,
@@ -12,7 +13,13 @@ import {
   ShieldCheck,
   User,
   Layers,
-  Coffee
+  Coffee,
+  ChevronLeft,
+  ChevronRight,
+  Image as ImageIcon,
+  Flame,
+  ScrollText,
+  RefreshCw
 } from 'lucide-react'
 import {
   Account,
@@ -23,6 +30,19 @@ import {
   ServerStatus
 } from '@shared/types'
 import { NavTab } from './Sidebar'
+import slide0 from '../assets/slides/slide-0.jpg'
+import slide1 from '../assets/slides/slide-1.jpg'
+import slide2 from '../assets/slides/slide-2.jpg'
+import slide3 from '../assets/slides/slide-3.jpg'
+import slide4 from '../assets/slides/slide-4.jpg'
+
+const HERO_SLIDES = [
+  { src: slide0, label: 'Mundo Shinobi' },
+  { src: slide1, label: 'Aldeas & Clanes' },
+  { src: slide2, label: 'Batallas Ninja' },
+  { src: slide3, label: 'Jutsus & Dojutsus' },
+  { src: slide4, label: 'Aventura en Grupo' }
+]
 
 interface HomeViewProps {
   profile: ModpackProfile
@@ -49,6 +69,15 @@ export function HomeView({
   onOpenAccountModal,
   onNavigateTab
 }: HomeViewProps): JSX.Element {
+  const [slideIndex, setSlideIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)
+    }, 7000)
+    return () => clearInterval(timer)
+  }, [])
+
   const isBusy =
     progress.stage === 'java' ||
     progress.stage === 'sync' ||
@@ -57,110 +86,112 @@ export function HomeView({
     progress.stage === 'launching'
   const isRunning = progress.stage === 'running'
 
+  const prevSlide = (): void =>
+    setSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+  const nextSlide = (): void => setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Main Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
-        {/* Hero Grid: 8 cols showcase + 4 cols live server panel */}
-        <section className="relative rounded-2xl border border-obsidian-600/80 nr-hero-backdrop p-6 overflow-hidden">
-          <div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-crimson-500/12 blur-3xl pointer-events-none" />
-          <div className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-gold-500/8 blur-3xl pointer-events-none" />
+      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
+        {/* Cinematic Artwork Hero */}
+        <section className="relative rounded-2xl border border-obsidian-600/90 overflow-hidden min-h-[290px] flex flex-col justify-between shadow-2xl">
+          {/* Crossfading Background Artwork */}
+          {HERO_SLIDES.map((slide, idx) => (
+            <img
+              key={slide.label}
+              src={slide.src}
+              alt={slide.label}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 pointer-events-none ${
+                idx === slideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+              }`}
+              style={{ transitionProperty: 'opacity, transform' }}
+            />
+          ))}
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left Showcase */}
-            <div className="lg:col-span-8 flex flex-col justify-between gap-5">
-              <div className="flex flex-col gap-3">
+          {/* Atmospheric Vignette Overlays for Crisp Legibility */}
+          <div className="absolute inset-0 bg-gradient-to-r from-obsidian-950/95 via-obsidian-950/70 to-obsidian-950/35 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-obsidian-950/40 pointer-events-none" />
+
+          {/* Hero Foreground Grid */}
+          <div className="relative z-10 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end flex-1">
+            {/* Left Info */}
+            <div className="lg:col-span-8 flex flex-col justify-between gap-4 h-full">
+              <div className="flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-crimson-500/20 text-crimson-400 border border-crimson-500/35">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-crimson-500/25 text-crimson-300 border border-crimson-500/45 backdrop-blur-sm">
                     {profile.subtitle}
                   </span>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-obsidian-900/90 text-gold-400 border border-gold-500/25">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-obsidian-950/80 text-gold-400 border border-gold-500/35 backdrop-blur-sm">
                     v{profile.version}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-obsidian-950/75 text-ivory-200 border border-white/10 backdrop-blur-sm">
+                    {profile.files.length} archivos
                   </span>
                 </div>
 
                 <div>
-                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ivory-100">
+                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-md">
                     {profile.name}
                   </h1>
-                  <p className="mt-2 text-sm text-ivory-300 leading-relaxed max-w-2xl">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-400 mt-1">
+                    Forja tu camino Shinobi
+                  </p>
+                  <p className="mt-2.5 text-sm text-ivory-200/95 leading-relaxed max-w-xl drop-shadow-sm">
                     {profile.description}
                   </p>
                 </div>
               </div>
 
-              {/* Compact Tech Specs Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-xl bg-obsidian-900/75 border border-obsidian-700/80 px-3 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-ivory-500 flex items-center gap-1">
-                    <Layers className="w-3 h-3 text-crimson-400" /> Versión
-                  </div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-ivory-100">
-                    {profile.minecraftVersion}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-obsidian-900/75 border border-obsidian-700/80 px-3 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-ivory-500">Loader</div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-gold-400 truncate">
-                    {profile.loader.type.toUpperCase()}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-obsidian-900/75 border border-obsidian-700/80 px-3 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-ivory-500 flex items-center gap-1">
-                    <Coffee className="w-3 h-3 text-gold-400" /> Java
-                  </div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-ivory-100">
-                    Temurin {profile.javaVersion}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-obsidian-900/75 border border-obsidian-700/80 px-3 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-ivory-500 flex items-center gap-1">
-                    <Package className="w-3 h-3 text-crimson-400" /> Archivos
-                  </div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-ivory-100">
-                    {profile.files.length}
-                  </div>
-                </div>
-              </div>
-
-              {/* Focused Action Row */}
-              <div className="flex flex-wrap items-center gap-2.5">
+              {/* Quick Actions + Compact Specs */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   onClick={() => window.nrAPI.openProfileFolder(profile.id)}
-                  className="px-3.5 py-2 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-ivory-200 flex items-center gap-2 transition-colors"
+                  className="px-3.5 py-2 rounded-lg bg-obsidian-950/80 hover:bg-obsidian-800 border border-white/15 hover:border-gold-400/50 text-xs font-semibold text-ivory-100 flex items-center gap-2 backdrop-blur-md transition-all"
                 >
                   <FolderOpen className="w-4 h-4 text-gold-400" />
                   Carpeta del Modpack
                 </button>
                 <button
                   onClick={() => onNavigateTab('mods')}
-                  className="px-3.5 py-2 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-ivory-200 flex items-center gap-2 transition-colors"
+                  className="px-3.5 py-2 rounded-lg bg-obsidian-950/80 hover:bg-obsidian-800 border border-white/15 hover:border-crimson-400/50 text-xs font-semibold text-ivory-100 flex items-center gap-2 backdrop-blur-md transition-all"
                 >
                   <Package className="w-4 h-4 text-crimson-400" />
                   Ver Mods ({profile.files.length})
                 </button>
+                <div className="hidden sm:flex items-center gap-3 ml-2 px-3 py-1.5 rounded-lg bg-obsidian-950/70 border border-white/10 backdrop-blur-md text-[11px] text-ivory-300 font-mono">
+                  <span className="flex items-center gap-1">
+                    <Layers className="w-3.5 h-3.5 text-crimson-400" />
+                    MC {profile.minecraftVersion}
+                  </span>
+                  <span className="text-ivory-500">•</span>
+                  <span className="flex items-center gap-1">
+                    <Coffee className="w-3.5 h-3.5 text-gold-400" />
+                    Java {profile.javaVersion}
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Right Live Server Card */}
-            <div className="lg:col-span-4 rounded-xl bg-obsidian-900/85 border border-obsidian-700/90 p-5 flex flex-col justify-between gap-4">
-              <div className="flex flex-col gap-3">
+            {/* Right Floating Glass Server Status Card */}
+            <div className="lg:col-span-4 rounded-xl bg-obsidian-950/80 backdrop-blur-md border border-white/10 p-4 flex flex-col justify-between gap-3.5">
+              <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-ivory-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-ivory-400">
                     Estado del Servidor
                   </span>
                   {serverStatus.state === 'online' && (
-                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-400">
+                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300">
                       <Wifi className="w-3 h-3" /> Online
                     </span>
                   )}
                   {serverStatus.state === 'offline' && (
-                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson-500/15 border border-crimson-500/30 text-[11px] font-semibold text-crimson-400">
+                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson-500/20 border border-crimson-500/40 text-[11px] font-semibold text-crimson-300">
                       <WifiOff className="w-3 h-3" /> Offline
                     </span>
                   )}
                   {serverStatus.state === 'development' && (
-                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[11px] font-semibold text-gold-400">
+                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-[11px] font-semibold text-gold-300">
                       <Wrench className="w-3 h-3" /> En desarrollo
                     </span>
                   )}
@@ -170,42 +201,42 @@ export function HomeView({
                 </div>
 
                 {serverStatus.state === 'online' ? (
-                  <div className="flex items-baseline justify-between pt-1">
+                  <div className="flex items-baseline justify-between">
                     <div>
-                      <div className="text-3xl font-extrabold text-ivory-100 font-mono">
+                      <div className="text-2xl font-extrabold text-ivory-100 font-mono">
                         {serverStatus.playersOnline}
-                        <span className="text-base text-ivory-500">/{serverStatus.playersMax}</span>
+                        <span className="text-sm text-ivory-400">/{serverStatus.playersMax}</span>
                       </div>
-                      <div className="text-xs text-ivory-400">Ninjas conectados</div>
+                      <div className="text-[11px] text-ivory-300">Ninjas conectados</div>
                     </div>
                     {serverStatus.latencyMs !== undefined && (
-                      <span className="text-xs font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400">
+                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
                         {serverStatus.latencyMs} ms
                       </span>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-ivory-400 leading-relaxed">
+                  <p className="text-xs text-ivory-300/90 leading-relaxed">
                     {serverStatus.motd ||
                       'Cuando el hosting esté activo, aquí verás los jugadores conectados y el ping en vivo.'}
                   </p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-obsidian-700/80 flex flex-col gap-2 text-xs">
+              <div className="pt-2.5 border-t border-white/10 flex flex-col gap-1.5 text-xs">
                 <div className="flex items-center justify-between text-ivory-400">
                   <span>Dirección IP</span>
-                  <span className="font-mono text-ivory-200">
+                  <span className="font-mono text-ivory-100">
                     {profile.server?.host || 'Próximamente'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-ivory-400">
-                  <span>Forge exacto</span>
+                  <span>Forge</span>
                   <span className="font-mono text-gold-400">{profile.loader.version}</span>
                 </div>
                 <div className="flex items-center justify-between text-ivory-400">
                   <span>RAM recomendada</span>
-                  <span className="font-mono text-ivory-200">
+                  <span className="font-mono text-ivory-100">
                     {(profile.recommendedRamMb / 1024).toFixed(0)} GB
                   </span>
                 </div>
@@ -214,21 +245,79 @@ export function HomeView({
           </div>
         </section>
 
-        {/* Bottom Grid: 8 cols News + 4 cols Quick Profile Summary */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Interactive Gallery Strip */}
+        <section className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ImageIcon className="w-4 h-4 text-gold-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ivory-200">
+                Galería de Ninja&apos;s Rise
+              </h3>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={prevSlide}
+                className="p-1 rounded-md bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-ivory-300 hover:text-ivory-100 transition-colors"
+                aria-label="Imagen anterior"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="text-[11px] font-mono text-ivory-400 px-1">
+                {slideIndex + 1}/{HERO_SLIDES.length}
+              </span>
+              <button
+                onClick={nextSlide}
+                className="p-1 rounded-md bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-ivory-300 hover:text-ivory-100 transition-colors"
+                aria-label="Imagen siguiente"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-5 gap-3">
+            {HERO_SLIDES.map((slide, idx) => {
+              const active = idx === slideIndex
+              return (
+                <button
+                  key={slide.label}
+                  onClick={() => setSlideIndex(idx)}
+                  className={`group relative aspect-[16/9] rounded-xl overflow-hidden border transition-all ${
+                    active
+                      ? 'border-gold-400 ring-2 ring-gold-400/30 shadow-gold'
+                      : 'border-obsidian-700 hover:border-crimson-500/60 opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={slide.src}
+                    alt={slide.label}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/85 via-transparent to-transparent" />
+                  <span className="absolute bottom-1.5 left-2 right-2 text-left text-[10px] font-semibold text-ivory-100 truncate">
+                    {slide.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* Bottom 3-Column Bento Grid: News + Highlights + Your Config */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* News Column */}
-          <div className="lg:col-span-8 flex flex-col gap-3">
+          <div className="lg:col-span-5 flex flex-col gap-2.5">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-gold-400" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-ivory-200">
-                Novedades y Actualizaciones
+                Novedades
               </h3>
             </div>
-            <div className="grid grid-cols-1 gap-3">
+            <div className="flex flex-col gap-3 flex-1">
               {manifest.news.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-xl bg-obsidian-800/75 border border-obsidian-700/80 hover:border-crimson-500/40 p-4 flex flex-col gap-2 transition-colors relative overflow-hidden"
+                  className="rounded-xl bg-obsidian-800/80 border border-obsidian-700/80 hover:border-crimson-500/40 p-4 flex flex-col gap-2 transition-colors relative overflow-hidden flex-1"
                 >
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-crimson-500 to-gold-500" />
                   <div className="pl-2 flex flex-col gap-1.5">
@@ -246,61 +335,108 @@ export function HomeView({
             </div>
           </div>
 
-          {/* Quick Session & System Summary */}
-          <div className="lg:col-span-4 flex flex-col gap-3">
+          {/* Modpack Highlights */}
+          <div className="lg:col-span-4 flex flex-col gap-2.5">
             <div className="flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-crimson-400" />
+              <Flame className="w-4 h-4 text-crimson-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ivory-200">
+                Incluye el Modpack
+              </h3>
+            </div>
+            <div className="rounded-xl bg-obsidian-800/80 border border-obsidian-700/80 p-4 flex flex-col justify-between gap-3 flex-1">
+              <div className="flex items-start gap-3">
+                <span className="w-8 h-8 rounded-lg bg-crimson-500/15 border border-crimson-500/30 flex items-center justify-center shrink-0">
+                  <Flame className="w-4 h-4 text-crimson-400" />
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-ivory-100">Jutsus, Dojutsus y Clanes</div>
+                  <div className="text-[11px] text-ivory-400">
+                    Naruto ShinobiCraft + addons exclusivos y habilidades balanceadas.
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="w-8 h-8 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center shrink-0">
+                  <ScrollText className="w-4 h-4 text-gold-400" />
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-ivory-100">UI Pergamino & Texturas</div>
+                  <div className="text-[11px] text-ivory-400">
+                    Menú personalizado, resourcepacks y libros guía ya configurados.
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-4 h-4 text-emerald-400" />
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-ivory-100">Actualización Automática</div>
+                  <div className="text-[11px] text-ivory-400">
+                    Sincronización SHA-256 al pulsar Jugar sin perder tus ajustes.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Session & System Summary */}
+          <div className="lg:col-span-3 flex flex-col gap-2.5">
+            <div className="flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-gold-400" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-ivory-200">
                 Tu Configuración
               </h3>
             </div>
-            <div className="rounded-xl bg-obsidian-800/75 border border-obsidian-700/80 p-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ivory-400 flex items-center gap-1.5">
-                  {account?.type === 'microsoft' ? (
-                    <ShieldCheck className="w-3.5 h-3.5 text-gold-400" />
-                  ) : (
-                    <User className="w-3.5 h-3.5 text-ivory-400" />
-                  )}
-                  Cuenta activa
-                </span>
-                <button
-                  onClick={onOpenAccountModal}
-                  className="font-semibold text-ivory-100 hover:text-gold-400 transition-colors"
-                >
-                  {account ? account.username : 'Sin configurar'}
-                </button>
-              </div>
+            <div className="rounded-xl bg-obsidian-800/80 border border-obsidian-700/80 p-4 flex flex-col justify-between gap-3 flex-1">
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ivory-400 flex items-center gap-1.5">
+                    {account?.type === 'microsoft' ? (
+                      <ShieldCheck className="w-3.5 h-3.5 text-gold-400" />
+                    ) : (
+                      <User className="w-3.5 h-3.5 text-ivory-400" />
+                    )}
+                    Cuenta
+                  </span>
+                  <button
+                    onClick={onOpenAccountModal}
+                    className="font-semibold text-ivory-100 hover:text-gold-400 transition-colors truncate max-w-[110px]"
+                  >
+                    {account ? account.username : 'Elegir'}
+                  </button>
+                </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ivory-400">RAM asignada</span>
-                <span className="font-mono text-gold-400">
-                  {settings ? `${settings.minRamMb} – ${settings.maxRamMb} MB` : '—'}
-                </span>
-              </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ivory-400">RAM</span>
+                  <span className="font-mono text-gold-400">
+                    {settings ? `${settings.minRamMb}–${settings.maxRamMb} MB` : '—'}
+                  </span>
+                </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ivory-400">Resolución</span>
-                <span className="font-mono text-ivory-200">
-                  {settings
-                    ? settings.fullscreen
-                      ? 'Pantalla completa'
-                      : `${settings.width} × ${settings.height}`
-                    : '—'}
-                </span>
-              </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ivory-400">Ventana</span>
+                  <span className="font-mono text-ivory-200">
+                    {settings
+                      ? settings.fullscreen
+                        ? 'Completa'
+                        : `${settings.width}×${settings.height}`
+                      : '—'}
+                  </span>
+                </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-ivory-400">Auto-sincronizar</span>
-                <span className="text-emerald-400 font-semibold">Activado al jugar</span>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ivory-400">Auto-sync</span>
+                  <span className="text-emerald-400 font-semibold">Activo</span>
+                </div>
               </div>
 
               <button
                 onClick={() => onNavigateTab('settings')}
-                className="mt-1 w-full py-2 px-3 rounded-lg bg-obsidian-900 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 text-xs font-semibold text-ivory-200 flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2 px-3 rounded-lg bg-obsidian-900 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 text-xs font-semibold text-ivory-200 flex items-center justify-center gap-1.5 transition-colors"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-gold-400" />
-                Ajustar RAM y Gráficos
+                Ajustes
               </button>
             </div>
           </div>
