@@ -299,7 +299,7 @@ export function HomeView({
                 <div>
                   <div className="text-xs font-bold text-ivory-100">Jutsus, Dojutsus y Clanes</div>
                   <div className="text-[11px] text-ivory-400">
-                    Naruto ShinobiCraft + addons exclusivos y habilidades balanceadas.
+                    Sistema propio de jutsus, dojutsus, clanes y progresión balanceada.
                   </div>
                 </div>
               </div>
