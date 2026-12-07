@@ -8,6 +8,7 @@ import { createOfflineAccount, loginWithMicrosoft } from './auth'
 import { fetchManifest } from './manifest'
 import { queryServerStatus } from './server-status'
 import { isGameRunning, killActiveGame, launchProfile } from './minecraft'
+import { initDiscordPresence, setDiscordActivity, stopDiscordPresence } from './discord-rpc'
 import {
   LaunchProgress,
   LauncherSettings,
@@ -215,16 +216,33 @@ function registerIpcHandlers(): void {
     }
 
     try {
+      setDiscordActivity({
+        details: `Preparando ${profile.name}`,
+        state: 'Sincronizando modpack...',
+        startTimestamp: Date.now()
+      })
       await launchProfile(profile, account, settings, {
         onProgress: (progress) => {
           sendProgress(progress)
-          if (progress.stage === 'running' && settings.closeOnLaunch) {
-            mainWindow?.hide()
+          if (progress.stage === 'running') {
+            setDiscordActivity({
+              details: `Jugando en ${profile.name}`,
+              state: `Minecraft ${profile.minecraftVersion} · ${profile.loader.type.toUpperCase()}`,
+              startTimestamp: Date.now()
+            })
+            if (settings.closeOnLaunch) {
+              mainWindow?.hide()
+            }
           }
         },
         onLog: sendLog,
         onGameExit: () => {
           sendProgress({ stage: 'idle', message: 'Listo para jugar', percent: 0 })
+          setDiscordActivity({
+            details: 'En NRLauncher',
+            state: `Listo para ${profile.name}`,
+            startTimestamp: Date.now()
+          })
           if (settings.closeOnLaunch) {
             mainWindow?.show()
           }
@@ -234,6 +252,11 @@ function registerIpcHandlers(): void {
       const message = err instanceof Error ? err.message : String(err)
       sendLog('error', `Error al iniciar: ${message}`)
       sendProgress({ stage: 'error', message, percent: 0 })
+      setDiscordActivity({
+        details: 'En NRLauncher',
+        state: `Listo para ${profile.name}`,
+        startTimestamp: Date.now()
+      })
       throw err
     }
   })
@@ -288,6 +311,7 @@ if (!gotSingleInstanceLock) {
   app.whenReady().then(() => {
     registerIpcHandlers()
     createWindow()
+    initDiscordPresence()
 
     if (app.isPackaged) {
       setupAutoUpdater()
@@ -306,6 +330,7 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('window-all-closed', () => {
+  stopDiscordPresence()
   if (process.platform !== 'darwin') {
     app.quit()
   }
