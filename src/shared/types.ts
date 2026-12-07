@@ -115,7 +115,7 @@ export interface SystemInfo {
 }
 
 export interface UpdaterStatus {
-  state: 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
+  state: 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'up-to-date' | 'error'
   version?: string
   percent?: number
   message?: string

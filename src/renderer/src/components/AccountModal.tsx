@@ -32,7 +32,7 @@ export function AccountModal({
       setOfflineName('')
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al crear cuenta offline.')
+      setError(err instanceof Error ? err.message : 'No se pudo crear la cuenta offline')
     }
   }
 
@@ -47,7 +47,7 @@ export function AccountModal({
       setError(
         err instanceof Error
           ? err.message
-          : 'No se pudo completar el inicio de sesión con Microsoft.'
+          : 'No se pudo completar el inicio de sesión con Microsoft'
       )
     } finally {
       setLoadingMs(false)
@@ -55,37 +55,35 @@ export function AccountModal({
   }
 
   return (
-    <div className="nr-modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="nr-modal-panel w-full max-w-md bg-obsidian-850 border border-obsidian-600 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-obsidian-700">
+    <div className="nr-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+      <div className="nr-modal-panel w-full max-w-md bg-[#1e1c1c] border-2 border-[#0b0a0a] shadow-2xl overflow-hidden rounded-[2px]">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#171616] border-b border-[#2f2b2b]">
           <div>
-            <h2 className="text-base font-bold text-ivory-100">Cuentas de Jugador</h2>
-            <p className="text-xs text-ivory-400">
-              Compatible con cuentas Microsoft Premium y modo Offline
+            <h2 className="text-sm font-semibold text-[#f4f0ed]">Cuentas de jugador</h2>
+            <p className="text-xs text-[#8e8380] mt-0.5">
+              Microsoft oficial o perfil offline
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-ivory-400 hover:text-ivory-100 hover:bg-obsidian-700 transition-colors"
+            className="nr-press p-1.5 text-[#8e8380] hover:text-white hover:bg-white/[0.08]"
+            aria-label="Cerrar"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.8} />
           </button>
         </div>
 
-        <div className="p-5 flex flex-col gap-5">
+        <div className="p-5 flex flex-col gap-4">
           {error && (
-            <div className="px-3 py-2.5 rounded-lg bg-crimson-500/15 border border-crimson-500/40 text-xs text-crimson-300">
+            <div className="px-3 py-2 bg-[#c82828]/20 border border-[#c82828]/50 text-xs text-[#f4b8b8]">
               {error}
             </div>
           )}
 
-          {/* Saved Accounts */}
           {accounts.length > 0 && (
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-ivory-500">
-                Cuentas guardadas
-              </span>
-              <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
+              <span className="text-xs font-medium text-[#8e8380]">Cuentas guardadas</span>
+              <div className="flex flex-col gap-1.5 max-h-44 overflow-y-auto">
                 {accounts.map((acc) => {
                   const isActive = acc.id === activeAccountId
                   return (
@@ -95,39 +93,39 @@ export function AccountModal({
                         const updated = await window.nrAPI.setActiveAccount(acc.id)
                         onAccountsChanged(updated)
                       }}
-                      className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer transition-all ${
+                      className={`flex items-center justify-between px-3 py-2 border cursor-pointer transition-colors ${
                         isActive
-                          ? 'bg-crimson-950/60 border-gold-500/40'
-                          : 'bg-obsidian-800 border-obsidian-700 hover:border-obsidian-600'
+                          ? 'bg-[#2a2727] border-[#f5b316]/60'
+                          : 'bg-[#171616] border-[#2f2b2b] hover:border-[#494343]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
                           src={`https://mc-heads.net/avatar/${encodeURIComponent(acc.username)}/32`}
                           alt={acc.username}
-                          className="w-8 h-8 rounded border border-obsidian-600"
+                          className="w-7 h-7 border border-[#0b0a0a]"
                         />
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-ivory-100 truncate">
+                          <div className="text-[13px] font-semibold text-[#f4f0ed] truncate">
                             {acc.username}
                           </div>
-                          <div className="text-[11px] text-ivory-400">
-                            {acc.type === 'microsoft' ? 'Microsoft Premium' : 'Offline / No-Premium'}
+                          <div className="text-[11px] text-[#8e8380]">
+                            {acc.type === 'microsoft' ? 'Microsoft' : 'Offline'}
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        {isActive && <Check className="w-4 h-4 text-gold-400" />}
+                      <div className="flex items-center gap-1">
+                        {isActive && <Check className="w-4 h-4 text-[#f5b316]" strokeWidth={2.2} />}
                         <button
                           onClick={async (e) => {
                             e.stopPropagation()
                             const updated = await window.nrAPI.removeAccount(acc.id)
                             onAccountsChanged(updated)
                           }}
-                          className="p-1.5 rounded text-ivory-500 hover:text-crimson-400 hover:bg-obsidian-700 transition-colors"
+                          className="nr-press p-1.5 text-[#8e8380] hover:text-[#ef4444]"
                           title="Eliminar cuenta"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
                         </button>
                       </div>
                     </div>
@@ -137,41 +135,39 @@ export function AccountModal({
             </div>
           )}
 
-          {/* Microsoft Login */}
           <button
             onClick={handleMicrosoftLogin}
             disabled={loadingMs}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-obsidian-950 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-gold disabled:opacity-60"
+            className="mc-btn-gold w-full h-10 px-4 rounded-[2px] text-[#0b0a0a] font-semibold text-[13px] flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {loadingMs ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
             ) : (
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" strokeWidth={2} />
             )}
-            {loadingMs ? 'Abriendo ventana de Microsoft...' : 'Iniciar con Microsoft (Premium)'}
+            {loadingMs ? 'Abriendo Microsoft...' : 'Iniciar con Microsoft'}
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="flex-1 h-px bg-obsidian-700" />
-            <span className="text-[11px] uppercase tracking-wider text-ivory-500">o modo offline</span>
-            <div className="flex-1 h-px bg-obsidian-700" />
+            <div className="flex-1 h-px bg-[#2f2b2b]" />
+            <span className="text-xs text-[#7d7370]">o modo offline</span>
+            <div className="flex-1 h-px bg-[#2f2b2b]" />
           </div>
 
-          {/* Offline Login */}
           <form onSubmit={handleOfflineSubmit} className="flex gap-2">
             <input
               type="text"
               value={offlineName}
               onChange={(e) => setOfflineName(e.target.value)}
-              placeholder="Tu nombre de jugador..."
+              placeholder="Nombre de usuario"
               maxLength={16}
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-obsidian-600 focus:border-crimson-500 focus:outline-none text-sm text-ivory-100 placeholder:text-ivory-500"
+              className="flex-1 h-10 px-3 bg-[#121111] border border-[#383434] focus:border-[#f5b316] focus:outline-none text-[13px] text-[#f4f0ed] placeholder:text-[#6e6461]"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-obsidian-700 hover:bg-crimson-500 text-ivory-100 font-semibold text-sm flex items-center gap-1.5 transition-colors"
+              className="mc-btn-stone h-10 px-4 rounded-[2px] text-[#f4f0ed] font-semibold text-[13px] flex items-center gap-1.5"
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4 h-4 text-[#c8bfbc]" strokeWidth={1.8} />
               Entrar
             </button>
           </form>

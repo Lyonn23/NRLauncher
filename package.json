@@ -1,6 +1,6 @@
 {
   "name": "nrlauncher",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "NRLauncher - Official Minecraft Launcher for Ninja's Rise",
   "author": "Ninja's Rise Team",
   "main": "./out/main/index.js",

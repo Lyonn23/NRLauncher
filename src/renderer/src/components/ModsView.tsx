@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FolderOpen, Package, Search, FileArchive } from 'lucide-react'
+import { FolderOpen, Search, FileArchive } from 'lucide-react'
 import { ModpackProfile } from '@shared/types'
 
 interface ModsViewProps {
@@ -23,71 +23,66 @@ export function ModsView({ profile }: ModsViewProps): JSX.Element {
   }, [profile.files, query])
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden p-6 gap-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="flex-1 flex flex-col overflow-hidden px-6 py-5 gap-4 bg-[#141313]">
+      <div className="nr-stagger-1 flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-ivory-100 flex items-center gap-2">
-            <Package className="w-5 h-5 text-gold-400" />
-            Archivos y Mods — {profile.name}
-          </h2>
-          <p className="text-xs text-ivory-400">
-            Sincronización automática por SHA-256 · {profile.files.length} archivos en el manifiesto
+          <h1 className="text-base font-semibold text-white">Archivos y mods</h1>
+          <p className="text-xs text-[#8e8380] mt-0.5 tabular-nums">
+            {profile.name} · {profile.files.length} archivos verificados por SHA-256
           </p>
         </div>
 
         <button
           onClick={() => window.nrAPI.openProfileFolder(profile.id)}
-          className="px-3.5 py-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-ivory-100 flex items-center gap-2 transition-colors self-start"
+          className="mc-btn-stone h-9 px-3.5 rounded-[2px] text-xs font-medium text-[#f4f0ed] flex items-center gap-2 shrink-0"
         >
-          <FolderOpen className="w-4 h-4 text-gold-400" />
-          Abrir carpeta local
+          <FolderOpen className="w-3.5 h-3.5 text-[#f5b316]" strokeWidth={1.8} />
+          Abrir carpeta
         </button>
       </div>
 
-      <div className="relative">
-        <Search className="w-4 h-4 text-ivory-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="nr-stagger-2 relative">
+        <Search
+          className="w-4 h-4 text-[#8e8380] absolute left-3 top-1/2 -translate-y-1/2"
+          strokeWidth={1.8}
+        />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar mod o archivo de configuración..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-obsidian-850 border border-obsidian-700 focus:border-crimson-500 focus:outline-none text-sm text-ivory-100 placeholder:text-ivory-500"
+          placeholder="Buscar archivo"
+          className="w-full h-9 pl-9 pr-3 bg-[#1c1a1a] border border-[#353131] focus:border-[#f5b316] focus:outline-none text-[13px] text-[#f4f0ed] placeholder:text-[#756b68]"
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto rounded-xl border border-obsidian-700/80 bg-obsidian-850/70">
+      <div className="nr-stagger-3 flex-1 overflow-y-auto border border-[#322e2e] bg-[#1e1c1c]">
         {filtered.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center p-8 text-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-crimson-950/80 border border-crimson-500/30 flex items-center justify-center">
-              <FileArchive className="w-6 h-6 text-gold-400" />
-            </div>
-            <h3 className="text-sm font-bold text-ivory-100">
+          <div className="h-full flex flex-col items-center justify-center p-8 text-center gap-2">
+            <FileArchive className="w-6 h-6 text-[#8e8380]" strokeWidth={1.8} />
+            <h2 className="text-sm font-semibold text-white">
+              {profile.files.length === 0 ? 'Sin archivos en el manifiesto' : 'Sin resultados'}
+            </h2>
+            <p className="text-xs text-[#8e8380] max-w-sm">
               {profile.files.length === 0
-                ? 'Aún no hay un manifest.json publicado en Ninja-s-Rise-Proyect'
-                : 'No se encontraron coincidencias'}
-            </h3>
-            <p className="text-xs text-ivory-400 max-w-md leading-relaxed">
-              {profile.files.length === 0
-                ? 'Usa el script scripts/generate-manifest.mjs o el GitHub Action incluido en este proyecto para generar manifest.json en tu repo de mods y NRLauncher descargará todos los mods automáticamente.'
+                ? 'Publica manifest.json en NRModpack-Client para sincronizar los archivos automáticamente.'
                 : 'Prueba con otro término de búsqueda.'}
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-obsidian-700/60">
+          <div className="divide-y divide-[#2b2828]">
             {filtered.map((file) => (
               <div
                 key={file.path}
-                className="px-4 py-3 flex items-center justify-between gap-4 hover:bg-obsidian-800/60 transition-colors"
+                className="px-4 py-2.5 flex items-center justify-between gap-4 hover:bg-[#262323] transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-ivory-100 truncate font-mono">
-                    {file.path}
-                  </div>
-                  <div className="text-[11px] text-ivory-500 font-mono truncate">
-                    SHA-256: {file.sha256 ? `${file.sha256.slice(0, 16)}…` : 'sin hash'}
+                  <div className="text-[13px] text-[#ece6e4] truncate font-mono">{file.path}</div>
+                  <div className="text-[11px] text-[#7d7370] font-mono tabular-nums truncate">
+                    {file.sha256 ? file.sha256.slice(0, 16) : 'sin hash'}
+                    {file.onlyIfMissing ? ' · solo primera vez' : ''}
                   </div>
                 </div>
-                <span className="text-xs font-mono text-gold-400 shrink-0">
+                <span className="text-xs font-mono tabular-nums text-[#a89d9a] shrink-0">
                   {formatBytes(file.size)}
                 </span>
               </div>

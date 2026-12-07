@@ -48,6 +48,11 @@ function setupAutoUpdater(): void {
     sendUpdaterStatus({ state: 'available', version: info.version })
   })
 
+  autoUpdater.on('update-not-available', () => {
+    sendLog('info', `NRLauncher v${app.getVersion()} está actualizado.`)
+    sendUpdaterStatus({ state: 'up-to-date', version: app.getVersion() })
+  })
+
   autoUpdater.on('download-progress', (progressObj) => {
     sendUpdaterStatus({
       state: 'downloading',
@@ -244,8 +249,22 @@ function registerIpcHandlers(): void {
 
   // Auto-updater controls
   ipcMain.handle('updater:check', async () => {
-    if (app.isPackaged) {
-      await autoUpdater.checkForUpdates().catch(() => {})
+    if (!app.isPackaged) {
+      sendUpdaterStatus({
+        state: 'up-to-date',
+        version: app.getVersion(),
+        message: 'Las actualizaciones automáticas solo funcionan en la versión instalada (.exe).'
+      })
+      return
+    }
+    sendUpdaterStatus({ state: 'checking' })
+    try {
+      await autoUpdater.checkForUpdates()
+    } catch (err) {
+      sendUpdaterStatus({
+        state: 'error',
+        message: err instanceof Error ? err.message : 'No se pudo comprobar actualizaciones.'
+      })
     }
   })
 

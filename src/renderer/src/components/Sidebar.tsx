@@ -5,14 +5,14 @@ import {
   Terminal,
   User,
   ShieldCheck,
-  ChevronRight,
+  ChevronDown,
   Globe,
   ShoppingBag,
-  ExternalLink
+  ArrowUpRight
 } from 'lucide-react'
 import { Account, LauncherManifest, ModpackProfile } from '@shared/types'
-import logoUrl from '../assets/logo.png'
 import discordIconUrl from '../assets/discord.png'
+import nrIconUrl from '../assets/icon.png'
 
 export type NavTab = 'home' | 'mods' | 'console' | 'settings'
 
@@ -46,56 +46,66 @@ export function Sidebar({
     { id: 'settings', label: 'Ajustes', icon: Settings }
   ]
 
+  const activeNavIndex = Math.max(
+    0,
+    navItems.findIndex((item) => item.id === activeTab)
+  )
+
   return (
-    <aside className="w-64 bg-obsidian-850 border-r border-obsidian-700/80 flex flex-col justify-between shrink-0">
-      <div className="p-4 flex flex-col gap-6 overflow-y-auto">
-        {/* Brand Emblem */}
-        <div className="flex flex-col items-center pt-1 pb-2 border-b border-obsidian-700/60">
-          <img
-            src={logoUrl}
-            alt="Ninja's Rise"
-            className="w-44 h-auto object-contain drop-shadow-[0_6px_18px_rgba(217,38,38,0.28)]"
-          />
+    <aside className="w-56 bg-[#1b1a1a] border-r border-[#0b0a0a] flex flex-col justify-between shrink-0">
+      <div className="flex flex-col overflow-y-auto">
+        {/* Classic Minecraft Launcher top account bar */}
+        <div className="p-3 border-b border-[#2b2828]">
+          <button
+            onClick={onOpenAccountModal}
+            className="nr-press w-full flex items-center gap-2.5 p-2 bg-[#232121] hover:bg-[#2c2929] border border-[#353131] rounded-[2px] group"
+          >
+            {activeAccount ? (
+              <img
+                src={`https://mc-heads.net/avatar/${encodeURIComponent(activeAccount.username)}/36`}
+                alt={activeAccount.username}
+                className="w-8 h-8 border border-[#0b0a0a] bg-[#141313] shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 bg-[#141313] border border-[#0b0a0a] flex items-center justify-center shrink-0">
+                <User className="w-4 h-4 text-[#8e8380]" strokeWidth={1.8} />
+              </div>
+            )}
+            <div className="flex-1 min-w-0 text-left">
+              <div className="text-[13px] font-semibold text-[#f4f0ed] truncate leading-tight">
+                {activeAccount ? activeAccount.username : 'Iniciar sesión'}
+              </div>
+              <div className="flex items-center gap-1 text-[11px] mt-0.5">
+                {activeAccount ? (
+                  activeAccount.type === 'microsoft' ? (
+                    <span className="text-[#f5b316] flex items-center gap-1">
+                      <ShieldCheck className="w-3 h-3" strokeWidth={1.8} />
+                      Cuenta Microsoft
+                    </span>
+                  ) : (
+                    <span className="text-[#9d928f]">Cuenta offline</span>
+                  )
+                ) : (
+                  <span className="text-[#ef4444]">Elegir cuenta</span>
+                )}
+              </div>
+            </div>
+            <ChevronDown
+              className="w-3.5 h-3.5 text-[#8e8380] group-hover:text-white shrink-0"
+              strokeWidth={1.8}
+            />
+          </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex flex-col gap-1">
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const isActive = activeTab === item.id
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectTab(item.id)}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-crimson-500/15 text-ivory-100 border border-crimson-500/40'
-                    : 'text-ivory-400 hover:text-ivory-100 hover:bg-obsidian-750 border border-transparent'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-crimson-400' : 'text-ivory-500'}`} />
-                  {item.label}
-                </span>
-                {item.badge && item.badge > 0 ? (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-crimson-500 text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
-            )
-          })}
-        </nav>
-
-        {/* Modpack Profiles */}
-        <div className="flex flex-col gap-2">
-          <div className="px-2 flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-ivory-500">
-              Modpacks
+        {/* Modpacks / Installations list (like Minecraft Editions in Vanilla Launcher) */}
+        <div className="py-3 border-b border-[#2b2828]">
+          <div className="px-4 pb-2 flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-[#8e8380]">Modpacks</span>
+            <span className="text-[11px] font-mono tabular-nums text-[#7d7370]">
+              {profiles.length}
             </span>
-            <span className="text-[10px] font-mono text-gold-500">{profiles.length}</span>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col">
             {profiles.map((profile) => {
               const selected = profile.id === selectedProfileId
               return (
@@ -105,24 +115,30 @@ export function Sidebar({
                     onSelectProfile(profile.id)
                     onSelectTab('home')
                   }}
-                  className={`text-left px-3 py-2.5 rounded-lg border transition-all ${
+                  className={`nr-press relative px-4 py-2.5 flex items-center gap-3 text-left transition-colors ${
                     selected
-                      ? 'bg-gradient-to-r from-crimson-950/90 to-obsidian-750 border-gold-500/40 shadow-sm'
-                      : 'bg-obsidian-800/60 border-obsidian-700/60 hover:border-obsidian-600 hover:bg-obsidian-750'
+                      ? 'bg-[#262323] text-white'
+                      : 'text-[#a89d9a] hover:bg-[#222020] hover:text-white'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-ivory-100 truncate">
+                  {selected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-[#f5b316]"
+                    />
+                  )}
+                  <img
+                    src={nrIconUrl}
+                    alt=""
+                    className="w-7 h-7 object-contain shrink-0 border border-[#0b0a0a] bg-[#141313]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold truncate leading-tight">
                       {profile.name}
-                    </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-obsidian-950/80 text-gold-400 border border-gold-500/20">
-                      {profile.minecraftVersion}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2 text-[11px] text-ivory-400">
-                    <span className="uppercase">{profile.loader.type}</span>
-                    <span>•</span>
-                    <span>v{profile.version}</span>
+                    </div>
+                    <div className="text-[11px] text-[#8e8380] font-mono tabular-nums mt-0.5">
+                      {profile.minecraftVersion} · {profile.loader.type}
+                    </div>
                   </div>
                 </button>
               )
@@ -130,124 +146,98 @@ export function Sidebar({
           </div>
         </div>
 
-        {/* Community Links (positioned right below Modpacks) */}
-        <div className="flex flex-col gap-2">
-          <div className="px-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-ivory-500">
-              Comunidad
-            </span>
-          </div>
-          <div className="flex flex-col gap-2">
-            {links.discord && (
+        {/* Navigation with smooth sliding crimson indicator */}
+        <nav className="relative py-2 flex flex-col" aria-label="Navegación principal">
+          <span
+            aria-hidden="true"
+            className="nr-nav-indicator absolute left-0 top-2 w-[3px] h-6 bg-[#d92626] pointer-events-none z-10"
+            style={{ transform: `translate3d(0, ${activeNavIndex * 40 + 8}px, 0)` }}
+          />
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive = activeTab === item.id
+            return (
               <button
-                onClick={() => window.nrAPI.openExternal(links.discord!)}
-                className="nr-btn-press nr-card-lift w-full px-3.5 py-3 rounded-xl bg-[#5865F2]/20 hover:bg-[#5865F2]/30 border border-[#5865F2]/45 hover:border-[#7984F5] flex items-center justify-between gap-3 group"
+                key={item.id}
+                onClick={() => onSelectTab(item.id)}
+                className={`nr-press h-10 px-4 text-[13px] font-medium flex items-center justify-between group ${
+                  isActive
+                    ? 'bg-[#262323] text-white'
+                    : 'text-[#a89d9a] hover:bg-[#222020] hover:text-white'
+                }`}
               >
-                <span className="flex items-center gap-3 min-w-0">
-                  <span className="w-8 h-8 rounded-lg bg-[#5865F2] flex items-center justify-center shrink-0 shadow-sm">
-                    <img
-                      src={discordIconUrl}
-                      alt="Discord"
-                      className="w-5 h-5 object-contain"
-                    />
-                  </span>
-                  <span className="text-left min-w-0">
-                    <span className="block text-sm font-bold text-ivory-100 leading-tight">
-                      Discord
-                    </span>
-                    <span className="block text-[11px] text-ivory-300 truncate">
-                      Únete al servidor
-                    </span>
-                  </span>
+                <span className="flex items-center gap-3">
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? 'text-[#ef4444]' : 'text-[#8e8380] group-hover:text-[#d8cfcc]'
+                    }`}
+                    strokeWidth={1.8}
+                  />
+                  <span>{item.label}</span>
                 </span>
-                <ExternalLink className="w-4 h-4 text-[#99A3FF] group-hover:text-white transition-colors shrink-0" />
+                {item.badge && item.badge > 0 ? (
+                  <span className="px-1.5 py-0.5 text-[11px] font-mono tabular-nums bg-[#c82828] text-white leading-none">
+                    {item.badge}
+                  </span>
+                ) : null}
               </button>
-            )}
-
-            {links.website && (
-              <button
-                onClick={() => window.nrAPI.openExternal(links.website!)}
-                className="nr-btn-press nr-card-lift w-full px-3.5 py-3 rounded-xl bg-crimson-500/15 hover:bg-crimson-500/25 border border-crimson-500/35 hover:border-crimson-400 flex items-center justify-between gap-3 group"
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <span className="w-8 h-8 rounded-lg bg-crimson-600/90 flex items-center justify-center shrink-0 shadow-sm">
-                    <Globe className="w-4 h-4 text-white" />
-                  </span>
-                  <span className="text-left min-w-0">
-                    <span className="block text-sm font-bold text-ivory-100 leading-tight">
-                      Página Web
-                    </span>
-                    <span className="block text-[11px] text-ivory-300 truncate">
-                      ninjasrise.com
-                    </span>
-                  </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-crimson-400 group-hover:text-ivory-100 transition-colors shrink-0" />
-              </button>
-            )}
-
-            {links.store && (
-              <button
-                onClick={() => window.nrAPI.openExternal(links.store!)}
-                className="nr-btn-press nr-card-lift w-full px-3.5 py-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 hover:border-gold-400 flex items-center justify-between gap-3 group"
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <span className="w-8 h-8 rounded-lg bg-gold-500 flex items-center justify-center shrink-0 shadow-sm">
-                    <ShoppingBag className="w-4 h-4 text-obsidian-950" />
-                  </span>
-                  <span className="text-left min-w-0">
-                    <span className="block text-sm font-bold text-gold-300 leading-tight">
-                      Tienda
-                    </span>
-                    <span className="block text-[11px] text-ivory-300 truncate">
-                      Rangos y mejoras
-                    </span>
-                  </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-gold-400 group-hover:text-gold-300 transition-colors shrink-0" />
-              </button>
-            )}
-          </div>
-        </div>
+            )
+          })}
+        </nav>
       </div>
 
-      {/* Account Footer */}
-      <div className="p-3 border-t border-obsidian-700/80 bg-obsidian-900/60">
-        <button
-          onClick={onOpenAccountModal}
-          className="w-full flex items-center gap-3 p-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-obsidian-700 hover:border-crimson-500/40 transition-all group"
-        >
-          {activeAccount ? (
-            <img
-              src={`https://mc-heads.net/avatar/${encodeURIComponent(activeAccount.username)}/40`}
-              alt={activeAccount.username}
-              className="w-9 h-9 rounded-md border border-obsidian-600 bg-obsidian-900 shrink-0"
-            />
-          ) : (
-            <div className="w-9 h-9 rounded-md bg-obsidian-900 border border-obsidian-600 flex items-center justify-center shrink-0">
-              <User className="w-4 h-4 text-ivory-400" />
-            </div>
-          )}
-          <div className="flex-1 min-w-0 text-left">
-            <div className="text-sm font-semibold text-ivory-100 truncate">
-              {activeAccount ? activeAccount.username : 'Iniciar sesión'}
-            </div>
-            <div className="flex items-center gap-1 text-[11px]">
-              {activeAccount ? (
-                activeAccount.type === 'microsoft' ? (
-                  <span className="text-gold-400 flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" /> Microsoft Premium
-                  </span>
-                ) : (
-                  <span className="text-ivory-400">Modo Offline</span>
-                )
-              ) : (
-                <span className="text-crimson-400">Toca para configurar</span>
-              )}
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-ivory-500 group-hover:text-ivory-100 transition-colors shrink-0" />
-        </button>
+      {/* Bottom Community Links */}
+      <div className="p-3 border-t border-[#2b2828] flex flex-col gap-1.5 bg-[#171616]">
+        {links.discord && (
+          <button
+            onClick={() => window.nrAPI.openExternal(links.discord!)}
+            className="mc-btn-stone h-9 px-2.5 rounded-[2px] flex items-center justify-between gap-2 group"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="w-5 h-5 bg-[#5865F2] flex items-center justify-center shrink-0">
+                <img src={discordIconUrl} alt="" className="w-3.5 h-3.5 object-contain" />
+              </span>
+              <span className="text-xs font-medium text-[#e6dfdc] group-hover:text-white truncate">
+                Discord
+              </span>
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#8e8380] group-hover:text-white shrink-0" strokeWidth={1.8} />
+          </button>
+        )}
+
+        {links.website && (
+          <button
+            onClick={() => window.nrAPI.openExternal(links.website!)}
+            className="mc-btn-stone h-9 px-2.5 rounded-[2px] flex items-center justify-between gap-2 group"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="w-5 h-5 bg-[#c82828] flex items-center justify-center shrink-0">
+                <Globe className="w-3 h-3 text-white" strokeWidth={2} />
+              </span>
+              <span className="text-xs font-medium text-[#e6dfdc] group-hover:text-white truncate">
+                Página web
+              </span>
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#8e8380] group-hover:text-white shrink-0" strokeWidth={1.8} />
+          </button>
+        )}
+
+        {links.store && (
+          <button
+            onClick={() => window.nrAPI.openExternal(links.store!)}
+            className="mc-btn-stone h-9 px-2.5 rounded-[2px] flex items-center justify-between gap-2 group"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="w-5 h-5 bg-[#e5a312] flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-3 h-3 text-[#0b0a0a]" strokeWidth={2} />
+              </span>
+              <span className="text-xs font-medium text-[#e6dfdc] group-hover:text-[#f5b316] truncate">
+                Tienda
+              </span>
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#8e8380] group-hover:text-[#f5b316] shrink-0" strokeWidth={1.8} />
+          </button>
+        )}
       </div>
     </aside>
   )

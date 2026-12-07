@@ -161,7 +161,7 @@ export function App(): JSX.Element {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-obsidian-900 text-ivory-100 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-[#141313] text-[#f4f0ed] overflow-hidden">
       <TitleBar
         manifestSource={manifestSource}
         appVersion={systemInfo?.appVersion ?? '1.0.0'}
@@ -170,25 +170,29 @@ export function App(): JSX.Element {
       />
 
       {(updaterStatus.state === 'downloading' || updaterStatus.state === 'downloaded') && (
-        <div className="px-4 py-2 bg-gradient-to-r from-crimson-950 via-obsidian-850 to-crimson-950 border-b border-gold-500/40 flex items-center justify-between text-xs shrink-0">
-          <span className="flex items-center gap-2 text-ivory-100 font-medium">
+        <div className="px-4 py-2 bg-[#1e1c1c] border-b border-[#0b0a0a] flex items-center justify-between text-xs shrink-0">
+          <span className="flex items-center gap-2 text-[#e6dfdc]">
             {updaterStatus.state === 'downloading' ? (
               <>
-                <Download className="w-3.5 h-3.5 text-gold-400 animate-bounce" />
-                Descargando actualización de NRLauncher
-                {updaterStatus.percent !== undefined ? ` (${updaterStatus.percent}%)` : ''}...
+                <Download className="w-3.5 h-3.5 text-[#f5b316]" strokeWidth={1.8} />
+                <span className="tabular-nums">
+                  Descargando actualización de NRLauncher
+                  {updaterStatus.percent !== undefined ? ` (${updaterStatus.percent}%)` : ''}...
+                </span>
               </>
             ) : (
               <>
-                <RefreshCw className="w-3.5 h-3.5 text-gold-400 animate-spin" />
-                NRLauncher v{updaterStatus.version} descargado — instalando actualización automáticamente...
+                <RefreshCw className="w-3.5 h-3.5 text-[#f5b316] animate-spin" strokeWidth={1.8} />
+                <span>
+                  NRLauncher v{updaterStatus.version} descargado — instalando automáticamente...
+                </span>
               </>
             )}
           </span>
           {updaterStatus.state === 'downloaded' && (
             <button
               onClick={() => window.nrAPI.installUpdateNow()}
-              className="nr-btn-press px-3 py-1 rounded-md bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-[11px] uppercase tracking-wide"
+              className="mc-btn-gold h-7 px-3 rounded-[2px] text-[#0b0a0a] font-bold text-[11px] uppercase tracking-wide"
             >
               Reiniciar e instalar
             </button>
@@ -209,7 +213,7 @@ export function App(): JSX.Element {
           links={manifest.links}
         />
 
-        <main key={activeTab} className="nr-view-enter flex-1 flex flex-col overflow-hidden bg-obsidian-900">
+        <main key={activeTab} className="nr-view-enter flex-1 flex flex-col overflow-hidden bg-[#141313]">
           {activeTab === 'home' && (
             <HomeView
               profile={selectedProfile}
@@ -232,6 +236,7 @@ export function App(): JSX.Element {
             <SettingsView
               settings={settings}
               systemInfo={systemInfo}
+              updaterStatus={updaterStatus}
               onSave={handleSaveSettings}
             />
           )}
