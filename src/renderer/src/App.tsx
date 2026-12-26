@@ -53,8 +53,8 @@ export function App(): JSX.Element {
     [accounts, activeAccountId]
   )
 
-  const loadManifest = useCallback(async () => {
-    setRefreshingManifest(true)
+  const loadManifest = useCallback(async (silent = false) => {
+    if (!silent) setRefreshingManifest(true)
     try {
       const res = await window.nrAPI.getManifest()
       setManifest(res.manifest)
@@ -65,10 +65,12 @@ export function App(): JSX.Element {
       ) {
         setSelectedProfileId(res.selectedProfileId)
       } else if (res.manifest.profiles[0]) {
-        setSelectedProfileId(res.manifest.profiles[0].id)
+        setSelectedProfileId((prev) =>
+          res.manifest.profiles.some((p) => p.id === prev) ? prev : res.manifest.profiles[0].id
+        )
       }
     } finally {
-      setRefreshingManifest(false)
+      if (!silent) setRefreshingManifest(false)
     }
   }, [])
 
@@ -95,10 +97,22 @@ export function App(): JSX.Element {
       }
     })
     const unsubUpdater = window.nrAPI.onUpdaterStatus((st) => setUpdaterStatus(st))
+
+    // Real-time manifest polling every 60s and when returning focus to NRLauncher
+    const manifestPoll = setInterval(() => {
+      loadManifest(true)
+    }, 60000)
+    const onFocus = (): void => {
+      loadManifest(true)
+    }
+    window.addEventListener('focus', onFocus)
+
     return () => {
       unsubProgress()
       unsubLog()
       unsubUpdater()
+      clearInterval(manifestPoll)
+      window.removeEventListener('focus', onFocus)
     }
   }, [loadManifest])
 
@@ -165,7 +179,7 @@ export function App(): JSX.Element {
       <TitleBar
         manifestSource={manifestSource}
         appVersion={systemInfo?.appVersion ?? '1.0.0'}
-        onRefreshManifest={loadManifest}
+        onRefreshManifest={() => loadManifest(false)}
         refreshing={refreshingManifest}
       />
 

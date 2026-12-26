@@ -23,10 +23,27 @@ async function hashFileSha256(filePath: string): Promise<string> {
   })
 }
 
+function withCacheBust(url: string): string {
+  try {
+    const parsed = new URL(url)
+    parsed.searchParams.set('_nr', String(Date.now()))
+    return parsed.toString()
+  } catch {
+    return url
+  }
+}
+
 async function downloadFile(url: string, destination: string): Promise<void> {
   mkdirSync(dirname(destination), { recursive: true })
   const tmpPath = `${destination}.nrpart`
-  const response = await fetch(url, { redirect: 'follow' })
+  const response = await fetch(withCacheBust(url), {
+    redirect: 'follow',
+    cache: 'no-store',
+    headers: {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      Pragma: 'no-cache'
+    }
+  })
   if (!response.ok || !response.body) {
     throw new Error(`Error descargando ${url} (HTTP ${response.status})`)
   }
@@ -63,14 +80,18 @@ export async function fetchManifest(
   manifestUrl: string,
   dataDir: string
 ): Promise<{ manifest: LauncherManifest; source: 'remote' | 'local' | 'fallback' }> {
-  // 1. Try remote URL
+  // 1. Try remote URL (bypassing GitHub/Fastly CDN cache for real-time updates)
   if (manifestUrl && /^https?:\/\//i.test(manifestUrl)) {
     try {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 8000)
-      const res = await fetch(manifestUrl, {
+      const timer = setTimeout(() => controller.abort(), 10000)
+      const res = await fetch(withCacheBust(manifestUrl), {
         signal: controller.signal,
-        headers: { 'Cache-Control': 'no-cache' }
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache'
+        }
       })
       clearTimeout(timer)
       if (res.ok) {
@@ -170,13 +191,18 @@ export async function syncProfileFiles(
         15 + Math.round((completed / Math.max(1, total)) * 80),
         relLabel
       )
-      await downloadFile(item.url, absPath)
-      if (item.sha256) {
+      let attempts = 0
+      while (attempts < 3) {
+        attempts++
+        await downloadFile(item.url, absPath)
+        if (!item.sha256) break
         const downloadedHash = await hashFileSha256(absPath)
-        if (downloadedHash.toLowerCase() !== item.sha256.toLowerCase()) {
-          rmSync(absPath, { force: true })
+        if (downloadedHash.toLowerCase() === item.sha256.toLowerCase()) break
+        rmSync(absPath, { force: true })
+        if (attempts >= 3) {
           throw new Error(`El hash SHA-256 no coincide para ${item.path}`)
         }
+        await new Promise((r) => setTimeout(r, 800))
       }
       completed++
     }
