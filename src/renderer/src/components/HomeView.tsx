@@ -301,7 +301,7 @@ export function HomeView({
                   onClick={() => onNavigateTab('mods')}
                   className="nr-btn-surface h-11 px-3.5 flex items-center gap-2.5 text-left group"
                 >
-                  <IconMods className="w-4 h-4" active />
+                  <IconMods className="w-4 h-4" />
                   <span className="text-xs font-medium text-[#f4f1ee] tabular-nums truncate">
                     Archivos ({profile.files.length})
                   </span>

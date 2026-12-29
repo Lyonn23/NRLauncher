@@ -206,12 +206,12 @@ export function Sidebar({
             className="nr-btn-surface h-9 px-2.5 flex items-center justify-between gap-2 group"
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <span className="w-5 h-5 rounded-[3px] bg-[#5865f2] flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-[4px] bg-[#5865f2]/18 border border-[#5865f2]/35 flex items-center justify-center shrink-0">
                 <img src={discordIconUrl} alt="" width={13} height={13} className="w-3.5 h-3.5 object-contain" />
               </span>
               <span className="text-xs font-medium text-[#f4f1ee] truncate">Discord</span>
             </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#787482] group-hover:text-[#f4f1ee] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#787482] group-hover:text-[#8b95ff] shrink-0" strokeWidth={1.8} aria-hidden="true" />
           </button>
         )}
 
@@ -221,7 +221,9 @@ export function Sidebar({
           className="nr-btn-surface h-9 px-2.5 flex items-center justify-between gap-2 group"
         >
           <span className="flex items-center gap-2.5 min-w-0">
-            <IconWiki className="w-4 h-4 ml-0.5" />
+            <span className="w-6 h-6 rounded-[4px] bg-white/[0.04] border border-white/[0.08] group-hover:border-[#d92b38]/40 flex items-center justify-center shrink-0 transition-colors">
+              <IconWiki className="w-3.5 h-3.5" />
+            </span>
             <span className="text-xs font-medium text-[#f4f1ee] truncate">Wiki oficial</span>
           </span>
           <ArrowUpRight className="w-3.5 h-3.5 text-[#787482] group-hover:text-[#ff6b74] shrink-0" strokeWidth={1.8} aria-hidden="true" />
@@ -234,7 +236,9 @@ export function Sidebar({
             className="nr-btn-surface h-9 px-2.5 flex items-center justify-between gap-2 group"
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <IconStore className="w-4 h-4 ml-0.5" />
+              <span className="w-6 h-6 rounded-[4px] bg-white/[0.04] border border-white/[0.08] group-hover:border-[#ffd86b]/40 flex items-center justify-center shrink-0 transition-colors">
+                <IconStore className="w-3.5 h-3.5" />
+              </span>
               <span className="text-xs font-medium text-[#f4f1ee] truncate">Tienda</span>
             </span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#787482] group-hover:text-[#ffd86b] shrink-0" strokeWidth={1.8} aria-hidden="true" />
@@ -248,7 +252,9 @@ export function Sidebar({
             className="nr-btn-surface h-9 px-2.5 flex items-center justify-between gap-2 group"
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <IconGlobe className="w-4 h-4 ml-0.5" />
+              <span className="w-6 h-6 rounded-[4px] bg-white/[0.04] border border-white/[0.08] group-hover:border-[#d92b38]/40 flex items-center justify-center shrink-0 transition-colors">
+                <IconGlobe className="w-3.5 h-3.5" />
+              </span>
               <span className="text-xs font-medium text-[#f4f1ee] truncate">Página web</span>
             </span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#787482] group-hover:text-[#ff6b74] shrink-0" strokeWidth={1.8} aria-hidden="true" />
