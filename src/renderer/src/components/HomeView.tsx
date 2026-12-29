@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import {
   Play,
   Square,
-  FolderOpen,
-  Package,
-  SlidersHorizontal,
-  Terminal,
+  Pause,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Copy,
+  Check,
+  SlidersHorizontal
 } from 'lucide-react'
 import {
   Account,
@@ -18,7 +18,8 @@ import {
   ServerStatus
 } from '@shared/types'
 import { NavTab } from './Sidebar'
-import logoUrl from '../assets/logo.png'
+import { IconConsole, IconFolder, IconMods, IconServer } from './icons/DuotoneIcons'
+import logoRedUrl from '../assets/logo-red.png'
 import nrIconUrl from '../assets/icon.png'
 import slide0 from '../assets/slides/slide-0.jpg'
 import slide1 from '../assets/slides/slide-1.jpg'
@@ -60,13 +61,16 @@ export function HomeView({
   onNavigateTab
 }: HomeViewProps): JSX.Element {
   const [slideIndex, setSlideIndex] = useState(0)
+  const [carouselPaused, setCarouselPaused] = useState(false)
+  const [copiedIp, setCopiedIp] = useState(false)
 
   useEffect(() => {
+    if (carouselPaused) return
     const timer = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)
     }, 7500)
     return () => clearInterval(timer)
-  }, [])
+  }, [carouselPaused])
 
   const isBusy =
     progress.stage === 'java' ||
@@ -78,12 +82,12 @@ export function HomeView({
 
   const statusDot =
     serverStatus.state === 'online'
-      ? 'bg-emerald-400'
+      ? 'bg-[#3ddc84]'
       : serverStatus.state === 'offline'
-        ? 'bg-[#d92626]'
+        ? 'bg-[#d92b38]'
         : serverStatus.state === 'development'
-          ? 'bg-[#f5b316]'
-          : 'bg-[#7d7370]'
+          ? 'bg-[#ffd86b]'
+          : 'bg-[#787482]'
 
   const statusText =
     serverStatus.state === 'online'
@@ -92,39 +96,66 @@ export function HomeView({
         ? 'Desconectado'
         : serverStatus.state === 'development'
           ? 'En desarrollo'
-          : 'Comprobando'
+          : 'Comprobando…'
+
+  const displayHost = profile.server?.host?.trim() || 'PLAY.NINJASRISE.NET'
+  const hasLiveHost = Boolean(profile.server?.host?.trim())
+
+  const handleCopyIp = (): void => {
+    navigator.clipboard.writeText(displayHost.toLowerCase())
+    setCopiedIp(true)
+    setTimeout(() => setCopiedIp(false), 1800)
+  }
 
   const prevSlide = (): void =>
     setSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
   const nextSlide = (): void => setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)
 
+  const ramPercent = settings
+    ? Math.min(100, Math.round((settings.maxRamMb / Math.max(settings.maxRamMb, 12288)) * 100))
+    : 45
+
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#141313]">
-      {/* Clean Top Context Bar (no duplicated sidebar tabs) */}
-      <div className="h-10 px-6 bg-[#1e1c1c] border-b border-[#0b0a0a] flex items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-2.5 text-xs">
-          <span className="font-semibold text-white">{profile.name}</span>
-          <span className="text-[#5e5654]">/</span>
-          <span className="font-mono tabular-nums text-[#a89d9a]">
-            Minecraft {profile.minecraftVersion} · Forge {profile.loader.version}
+    <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Clean Top Context Bar with Copyable IP Pill (matches ninjasrise.com) */}
+      <div className="h-11 px-6 bg-[#0c0f16] border-b border-white/[0.085] flex items-center justify-between gap-4 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="font-display-nr text-base font-bold text-[#f4f1ee] truncate">
+            {profile.name}
+          </span>
+          <span className="px-2 py-0.5 rounded-[4px] bg-[#d92b38]/14 border border-[#d92b38]/35 font-pixel-nr text-[10px] text-[#ff6b74] shrink-0">
+            JAVA {profile.minecraftVersion}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#d8cfcc]">
-          <span className={`w-2 h-2 ${statusDot}`} />
-          <span>{statusText}</span>
-          {serverStatus.state === 'online' && serverStatus.playersOnline !== undefined && (
-            <span className="font-mono tabular-nums text-[#f5b316]">
-              · {serverStatus.playersOnline}/{serverStatus.playersMax}
-            </span>
-          )}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopyIp}
+            title="Copiar dirección del servidor"
+            className={`nr-press h-7 px-2.5 rounded-[4px] border flex items-center gap-2 text-[11px] font-pixel-nr ${
+              copiedIp
+                ? 'bg-[#3ddc84]/15 border-[#3ddc84]/45 text-[#8af0b6]'
+                : 'bg-[#131722] hover:bg-[#1a202e] border-white/[0.12] text-[#f4f1ee]'
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${statusDot}`} aria-hidden="true" />
+            <span>{copiedIp ? 'IP COPIADA' : displayHost.toUpperCase()}</span>
+            {copiedIp ? (
+              <Check className="w-3 h-3 text-[#3ddc84]" strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Copy className="w-3 h-3 text-[#b0abb4]" strokeWidth={1.8} aria-hidden="true" />
+            )}
+          </button>
+
+          <span className="hidden sm:inline text-xs text-[#b0abb4]">{statusText}</span>
         </div>
       </div>
 
       {/* Scrollable Main Content */}
       <div className="flex-1 overflow-y-auto">
-        {/* Contained Key Art Banner (h-[320px], clean framing, not full-screen) */}
-        <section className="nr-stagger-1 relative h-[320px] w-full overflow-hidden bg-[#0e0d0d] border-b border-[#0b0a0a]">
+        {/* Contained Hero Banner (272px on 720p, 316px on 1080p — never clips cards below) */}
+        <section className="nr-stagger-1 relative h-[272px] xl:h-[316px] w-full overflow-hidden bg-[#07090d] border-b border-white/[0.085]">
           {HERO_SLIDES.map((slide, idx) => {
             const active = idx === slideIndex
             return (
@@ -135,265 +166,298 @@ export function HomeView({
                 aria-hidden="true"
                 style={{ objectPosition: slide.position }}
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 pointer-events-none ${
-                  active ? 'opacity-100 nr-hero-active' : 'opacity-0'
+                  active
+                    ? `opacity-100 nr-hero-active ${carouselPaused ? 'nr-hero-paused' : ''}`
+                    : 'opacity-0'
                 }`}
               />
             )
           })}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141313] via-black/25 to-black/20 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent pointer-events-none" />
+          {/* Multi-edge scrims keep logo & copy crisp even on bright sky slides */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090b10] via-[#090b10]/25 to-[#090b10]/40 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#090b10]/90 via-[#090b10]/40 to-transparent pointer-events-none" />
 
-          <div className="relative z-10 h-full px-8 py-6 flex flex-col justify-between">
+          <div className="relative z-10 h-full px-7 py-5 flex flex-col justify-between">
+            {/* Top-right Accessible Carousel Controls (with Pause/Resume) */}
             <div className="flex justify-end">
-              <div className="flex items-center gap-1 bg-black/60 border border-white/15 px-1.5 py-1">
+              <div className="flex items-center gap-1 bg-[#090b10]/75 backdrop-blur-sm border border-white/[0.14] rounded-[4px] px-1.5 py-1">
                 <button
+                  type="button"
+                  onClick={() => setCarouselPaused((p) => !p)}
+                  aria-label={carouselPaused ? 'Reanudar carrusel' : 'Pausar carrusel'}
+                  title={carouselPaused ? 'Reanudar carrusel' : 'Pausar carrusel'}
+                  className="p-1 text-[#b0abb4] hover:text-white transition-colors"
+                >
+                  {carouselPaused ? (
+                    <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                  ) : (
+                    <Pause className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                  )}
+                </button>
+                <span className="h-3 w-px bg-white/[0.12]" aria-hidden="true" />
+                <button
+                  type="button"
                   onClick={prevSlide}
                   aria-label="Escena anterior"
-                  className="p-0.5 text-[#d8cfcc] hover:text-white transition-colors"
+                  className="p-1 text-[#b0abb4] hover:text-white transition-colors"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2} />
+                  <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                 </button>
-                <div className="flex items-center gap-1 px-1">
-                  {HERO_SLIDES.map((_, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setSlideIndex(idx)}
-                      aria-label={`Escena ${idx + 1}`}
-                      className={`h-1.5 transition-all duration-200 ${
-                        idx === slideIndex
-                          ? 'w-4 bg-[#f5b316]'
-                          : 'w-1.5 bg-white/40 hover:bg-white/75'
-                      }`}
-                    />
-                  ))}
+                <div className="flex items-center gap-1.5 px-1">
+                  {HERO_SLIDES.map((_, idx) => {
+                    const active = idx === slideIndex
+                    return (
+                      <button
+                        type="button"
+                        key={idx}
+                        onClick={() => setSlideIndex(idx)}
+                        aria-label={`Ver escena ${idx + 1}`}
+                        aria-pressed={active}
+                        className={`w-3.5 h-1.5 rounded-[2px] transition-[transform,opacity,background-color] duration-200 ${
+                          active
+                            ? 'bg-[#ff6b74] scale-x-100 opacity-100'
+                            : 'bg-white/40 scale-x-50 opacity-65 hover:opacity-100'
+                        }`}
+                      />
+                    )
+                  })}
                 </div>
                 <button
+                  type="button"
                   onClick={nextSlide}
                   aria-label="Escena siguiente"
-                  className="p-0.5 text-[#d8cfcc] hover:text-white transition-colors"
+                  className="p-1 text-[#b0abb4] hover:text-white transition-colors"
                 >
-                  <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+                  <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="max-w-lg flex flex-col items-start gap-2.5">
+            {/* Official Red Pixel Logo + Short Description */}
+            <div className="max-w-lg flex flex-col items-start gap-2">
               <img
-                src={logoUrl}
-                alt={profile.name}
-                className="w-72 sm:w-80 h-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
+                src={logoRedUrl}
+                alt="Ninja's Rise"
+                width={260}
+                height={122}
+                className="w-60 sm:w-64 h-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
               />
-              <p className="text-[13px] text-[#e6dfdc] drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] max-w-md leading-relaxed">
+              <p className="text-[13px] text-[#e4e0e6] drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] max-w-md leading-relaxed">
                 {profile.description}
               </p>
             </div>
           </div>
         </section>
 
-        {/* Below Banner: Structured Vanilla Stone Content Grid */}
-        <div className="px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Below Banner: Balanced 2-Column Workspace (fits cleanly without clipping) */}
+        <div className="px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Column: News + Quick Actions */}
           <div className="nr-stagger-2 lg:col-span-7 flex flex-col gap-5">
             <section className="flex flex-col gap-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9d928f]">
-                Novedades
+              <h2 className="font-display-nr text-sm font-bold tracking-wide text-[#f4f1ee]">
+                Últimas <span className="text-[#ff6b74]">novedades</span>
               </h2>
-              <div className="bg-[#201e1e] border border-[#322e2e] divide-y divide-[#2d2a2a]">
+              <div className="rounded-[6px] bg-[#0f1219] border border-white/[0.085] divide-y divide-white/[0.07]">
                 {manifest.news.map((item) => (
                   <article
                     key={item.id}
-                    className="p-4 flex flex-col gap-1.5 hover:bg-[#262323] transition-colors"
+                    className="p-4 flex flex-col gap-1.5 hover:bg-[#151923]/70 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="px-1.5 py-0.5 bg-[#2d2929] border border-[#3f3939] text-[10px] font-semibold uppercase text-[#f5b316] shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-[3px] bg-[#d92b38]/15 border border-[#d92b38]/35 text-[10px] font-semibold uppercase tracking-wide text-[#ff6b74] shrink-0">
                           {item.tag}
                         </span>
-                        <h3 className="text-sm font-semibold text-[#f4f0ed] truncate">
+                        <h3 className="text-sm font-semibold text-[#f4f1ee] truncate">
                           {item.title}
                         </h3>
                       </div>
-                      <span className="text-xs text-[#8e8380] font-mono tabular-nums shrink-0">
+                      <span className="text-xs text-[#787482] font-mono tabular-nums shrink-0">
                         {item.date}
                       </span>
                     </div>
-                    <p className="text-xs text-[#b2a8a5] leading-relaxed">{item.summary}</p>
+                    <p className="text-xs text-[#b0abb4] leading-relaxed">{item.summary}</p>
                   </article>
                 ))}
               </div>
             </section>
 
             <section className="flex flex-col gap-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9d928f]">
+              <h2 className="font-display-nr text-sm font-bold tracking-wide text-[#f4f1ee]">
                 Acciones rápidas
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
+                  type="button"
                   onClick={() => window.nrAPI.openProfileFolder(profile.id)}
-                  className="mc-btn-stone h-11 px-3 rounded-[2px] flex items-center gap-2.5 text-left"
+                  className="nr-btn-surface h-11 px-3.5 flex items-center gap-2.5 text-left group"
                 >
-                  <FolderOpen className="w-4 h-4 text-[#f5b316] shrink-0" strokeWidth={1.8} />
-                  <span className="text-xs font-medium text-[#f4f0ed] truncate">
-                    Carpeta local
-                  </span>
+                  <IconFolder className="w-4 h-4" />
+                  <span className="text-xs font-medium text-[#f4f1ee] truncate">Carpeta local</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('mods')}
-                  className="mc-btn-stone h-11 px-3 rounded-[2px] flex items-center gap-2.5 text-left"
+                  className="nr-btn-surface h-11 px-3.5 flex items-center gap-2.5 text-left group"
                 >
-                  <Package className="w-4 h-4 text-[#ef4444] shrink-0" strokeWidth={1.8} />
-                  <span className="text-xs font-medium text-[#f4f0ed] tabular-nums truncate">
-                    Mods ({profile.files.length})
+                  <IconMods className="w-4 h-4" active />
+                  <span className="text-xs font-medium text-[#f4f1ee] tabular-nums truncate">
+                    Archivos ({profile.files.length})
                   </span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('console')}
-                  className="mc-btn-stone h-11 px-3 rounded-[2px] flex items-center gap-2.5 text-left"
+                  className="nr-btn-surface h-11 px-3.5 flex items-center gap-2.5 text-left group"
                 >
-                  <Terminal className="w-4 h-4 text-[#c8bfbc] shrink-0" strokeWidth={1.8} />
-                  <span className="text-xs font-medium text-[#f4f0ed] truncate">
-                    Ver consola
-                  </span>
+                  <IconConsole className="w-4 h-4" />
+                  <span className="text-xs font-medium text-[#f4f1ee] truncate">Ver consola</span>
                 </button>
               </div>
             </section>
           </div>
 
-          {/* Right Column: Server + Session */}
-          <div className="nr-stagger-3 lg:col-span-5 flex flex-col gap-5">
-            <section className="flex flex-col gap-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9d928f]">
-                Servidor e instancia
+          {/* Right Column: Single Consolidated Server & Team Panel (zero clipping, say it once) */}
+          <div className="nr-stagger-3 lg:col-span-5 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display-nr text-sm font-bold tracking-wide text-[#f4f1ee] flex items-center gap-2">
+                <IconServer className="w-4 h-4" active={serverStatus.state === 'online'} />
+                Estado y <span className="text-[#ff6b74]">equipo</span>
               </h2>
-              <div className="bg-[#201e1e] border border-[#322e2e] p-4 flex flex-col gap-3">
-                {serverStatus.state === 'online' ? (
-                  <div className="flex items-baseline justify-between pb-3 border-b border-[#2d2a2a]">
-                    <div>
-                      <span className="text-xl font-bold font-mono tabular-nums text-white">
-                        {serverStatus.playersOnline}
-                      </span>
-                      <span className="text-sm font-mono tabular-nums text-[#8e8380]">
-                        /{serverStatus.playersMax}
-                      </span>
-                      <span className="ml-2 text-xs text-[#a89d9a]">jugadores</span>
-                    </div>
-                    {serverStatus.latencyMs !== undefined && (
-                      <span className="text-xs font-mono tabular-nums text-emerald-400">
-                        {serverStatus.latencyMs} ms
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[#a89d9a] pb-3 border-b border-[#2d2a2a] leading-relaxed">
-                    {serverStatus.motd ||
-                      'Cuando el servidor esté abierto, aquí verás los jugadores conectados y el ping.'}
-                  </p>
-                )}
+              <button
+                type="button"
+                onClick={() => onNavigateTab('settings')}
+                className="text-xs text-[#b0abb4] hover:text-[#ff6b74] flex items-center gap-1 transition-colors"
+              >
+                <SlidersHorizontal className="w-3 h-3" strokeWidth={1.8} aria-hidden="true" />
+                Ajustes
+              </button>
+            </div>
 
-                <dl className="flex flex-col gap-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Dirección IP</dt>
-                    <dd className="font-mono text-[#f4f0ed]">
-                      {profile.server?.host || 'Próximamente'}
-                    </dd>
+            <div className="rounded-[6px] bg-[#0f1219] border border-white/[0.085] p-4 flex flex-col gap-3.5">
+              {/* Live Server Row */}
+              {serverStatus.state === 'online' ? (
+                <div className="flex items-baseline justify-between pb-3 border-b border-white/[0.07]">
+                  <div>
+                    <span className="text-xl font-bold font-mono tabular-nums text-white">
+                      {serverStatus.playersOnline}
+                    </span>
+                    <span className="text-sm font-mono tabular-nums text-[#787482]">
+                      /{serverStatus.playersMax}
+                    </span>
+                    <span className="ml-2 text-xs text-[#b0abb4]">ninjas en línea</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Forge</dt>
-                    <dd className="font-mono tabular-nums text-[#f5b316]">
-                      {profile.loader.version}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Java</dt>
-                    <dd className="font-mono tabular-nums text-[#f4f0ed]">
-                      Temurin {profile.javaVersion}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Archivos</dt>
-                    <dd className="font-mono tabular-nums text-[#f4f0ed]">{profile.files.length}</dd>
-                  </div>
-                </dl>
-              </div>
-            </section>
+                  {serverStatus.latencyMs !== undefined && (
+                    <span className="px-2 py-0.5 rounded-[3px] bg-[#3ddc84]/15 text-xs font-mono tabular-nums text-[#3ddc84]">
+                      {serverStatus.latencyMs} ms
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="pb-3 border-b border-white/[0.07] flex items-center justify-between gap-3">
+                  <span className="text-xs text-[#b0abb4]">
+                    {hasLiveHost
+                      ? serverStatus.motd || 'Servidor desconectado'
+                      : 'Servidor en fase de desarrollo'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-[3px] bg-[#ffd86b]/12 border border-[#ffd86b]/35 text-[11px] font-medium text-[#ffd86b] shrink-0">
+                    {statusText}
+                  </span>
+                </div>
+              )}
 
-            <section className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9d928f]">
-                  Tu configuración
-                </h2>
-                <button
-                  onClick={() => onNavigateTab('settings')}
-                  className="text-xs text-[#a89d9a] hover:text-[#f5b316] flex items-center gap-1 transition-colors"
-                >
-                  <SlidersHorizontal className="w-3 h-3" strokeWidth={1.8} />
-                  Editar
-                </button>
+              {/* Compact Key-Value Summary (zero repetition of MC/Forge) */}
+              <dl className="flex flex-col gap-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <dt className="text-[#787482]">Runtime Java</dt>
+                  <dd className="font-mono tabular-nums text-[#f4f1ee]">
+                    Temurin {profile.javaVersion}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-[#787482]">Resolución</dt>
+                  <dd className="font-mono tabular-nums text-[#f4f1ee]">
+                    {settings
+                      ? settings.fullscreen
+                        ? 'Pantalla completa'
+                        : `${settings.width} × ${settings.height}`
+                      : '—'}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-[#787482]">Sincronización</dt>
+                  <dd className="text-[#3ddc84] font-medium">Automática al jugar</dd>
+                </div>
+              </dl>
+
+              {/* RAM visual meter */}
+              <div className="pt-2.5 border-t border-white/[0.07] flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#787482]">Memoria RAM asignada</span>
+                  <span className="font-mono tabular-nums text-[#f4f1ee]">
+                    {settings ? `${settings.minRamMb}–${settings.maxRamMb} MB` : '—'}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                  <div
+                    className="h-full bg-[#d92b38] origin-left transition-transform duration-300"
+                    style={{ transform: `scaleX(${ramPercent / 100})` }}
+                  />
+                </div>
               </div>
-              <div className="bg-[#201e1e] border border-[#322e2e] p-4">
-                <dl className="flex flex-col gap-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Cuenta</dt>
-                    <dd className="text-[#f4f0ed] font-medium">
-                      {account ? account.username : 'Sin configurar'}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Memoria RAM</dt>
-                    <dd className="font-mono tabular-nums text-[#f5b316]">
-                      {settings ? `${settings.minRamMb} – ${settings.maxRamMb} MB` : '—'}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-[#8e8380]">Resolución</dt>
-                    <dd className="font-mono tabular-nums text-[#f4f0ed]">
-                      {settings
-                        ? settings.fullscreen
-                          ? 'Pantalla completa'
-                          : `${settings.width} × ${settings.height}`
-                        : '—'}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </section>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Pinned Bottom Play Bar — JUGAR strictly contained inside the bar (zero border overflow) */}
-      <footer className="relative z-20 bg-[#1e1c1c] border-t border-[#0b0a0a] px-6 py-3 shrink-0">
+      {/* Pinned Bottom Play Bar — strictly contained, GPU scaleX progress bar */}
+      <footer className="relative z-20 bg-[#0c0f16] border-t border-white/[0.085] px-6 py-3 shrink-0">
         <div className="flex items-center justify-between gap-6">
-          {/* Left: Profile or Live Progress */}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0" aria-live="polite">
             {progress.stage === 'error' ? (
-              <div className="text-xs text-[#f4b8b8] truncate">{progress.message}</div>
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-xs text-[#ffb3b8] truncate">{progress.message}</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('console')}
+                  className="nr-btn-surface h-7 px-2.5 text-[11px] font-medium text-[#f4f1ee] shrink-0"
+                >
+                  Ver consola
+                </button>
+              </div>
             ) : isBusy ? (
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between text-xs gap-4">
-                  <span className="text-[#e6dfdc] truncate">
+                  <span className="text-[#f4f1ee] truncate">
                     {progress.message}
                     {progress.detail ? (
-                      <span className="text-[#8e8380] ml-2 font-mono">{progress.detail}</span>
+                      <span className="text-[#787482] ml-2 font-mono">{progress.detail}</span>
                     ) : null}
                   </span>
-                  <span className="font-mono tabular-nums text-[#f5b316] shrink-0">
+                  <span className="font-mono tabular-nums text-[#ff6b74] shrink-0">
                     {progress.percent}%
                   </span>
                 </div>
-                <div className="relative h-2 bg-[#111010] border border-[#070606] overflow-hidden">
+                <div
+                  role="progressbar"
+                  aria-valuenow={progress.percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={progress.message}
+                  className="relative h-2 rounded-[2px] bg-[#07090d] border border-white/[0.1] overflow-hidden"
+                >
                   <div
-                    className="relative h-full bg-[#c82828] transition-[width] duration-200 overflow-hidden"
-                    style={{ width: `${Math.max(4, progress.percent)}%` }}
+                    className="relative h-full w-full bg-[#d92b38] origin-left transition-transform duration-200 overflow-hidden"
+                    style={{ transform: `scaleX(${Math.max(0.04, progress.percent / 100)})` }}
                   >
                     <div className="nr-progress-sheen absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
                   </div>
                 </div>
               </div>
             ) : isRunning ? (
-              <div className="flex items-center gap-2 text-xs text-emerald-400 font-medium">
-                <span className="w-2 h-2 bg-emerald-400" />
+              <div className="flex items-center gap-2 text-xs text-[#3ddc84] font-medium">
+                <span className="w-2 h-2 rounded-full bg-[#3ddc84]" aria-hidden="true" />
                 {progress.message}
               </div>
             ) : (
@@ -401,48 +465,52 @@ export function HomeView({
                 <img
                   src={nrIconUrl}
                   alt=""
-                  className="w-9 h-9 object-contain border border-[#0b0a0a] bg-[#141313] shrink-0"
+                  width={36}
+                  height={36}
+                  className="w-9 h-9 object-contain rounded-[4px] border border-white/[0.1] bg-[#090b10] shrink-0"
                 />
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-white truncate">
+                  <div className="text-[13px] font-semibold text-[#f4f1ee] truncate">
                     {profile.name}{' '}
-                    <span className="text-[#f5b316] font-mono tabular-nums text-xs">
+                    <span className="text-[#ff6b74] font-mono tabular-nums text-xs">
                       v{profile.version}
                     </span>
                   </div>
-                  <div className="text-xs text-[#9d928f] font-mono tabular-nums truncate">
-                    {profile.minecraftVersion} · Forge {profile.loader.version}
+                  <div className="text-xs text-[#787482] font-mono tabular-nums truncate">
+                    Minecraft {profile.minecraftVersion} · Forge {profile.loader.version}
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Right: Cleanly Contained 3D Beveled JUGAR Button */}
           <div className="shrink-0">
             {!account ? (
               <button
+                type="button"
                 onClick={onOpenAccountModal}
-                className="mc-btn-gold h-11 px-8 rounded-[2px] text-[#0b0a0a] font-bold text-sm uppercase tracking-wider"
+                className="nr-btn-gold h-11 px-8 text-[#090b10] font-bold text-sm uppercase tracking-wider"
               >
                 Elegir cuenta
               </button>
             ) : isRunning ? (
               <button
+                type="button"
                 onClick={onStop}
-                className="mc-btn-stone h-11 px-8 rounded-[2px] text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"
+                className="nr-btn-surface h-11 px-8 text-[#f4f1ee] font-bold text-sm uppercase tracking-wider flex items-center gap-2"
               >
-                <Square className="w-3.5 h-3.5 fill-current" />
+                <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                 Detener
               </button>
             ) : (
               <button
+                type="button"
                 onClick={onLaunch}
                 disabled={isBusy}
-                className="mc-btn-play h-11 px-11 rounded-[2px] text-white font-bold text-sm uppercase tracking-[0.14em] flex items-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="nr-btn-primary h-11 px-11 text-white font-bold text-sm uppercase tracking-[0.14em] flex items-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <Play className="w-4 h-4 fill-current" />
-                {isBusy ? 'Preparando...' : 'Jugar'}
+                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                {isBusy ? 'Preparando…' : 'Jugar'}
               </button>
             )}
           </div>

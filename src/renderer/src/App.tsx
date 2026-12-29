@@ -175,7 +175,7 @@ export function App(): JSX.Element {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#141313] text-[#f4f0ed] overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-[#090b10] text-[#f4f1ee] overflow-hidden">
       <TitleBar
         manifestSource={manifestSource}
         appVersion={systemInfo?.appVersion ?? '1.0.0'}
@@ -184,29 +184,33 @@ export function App(): JSX.Element {
       />
 
       {(updaterStatus.state === 'downloading' || updaterStatus.state === 'downloaded') && (
-        <div className="px-4 py-2 bg-[#1e1c1c] border-b border-[#0b0a0a] flex items-center justify-between text-xs shrink-0">
-          <span className="flex items-center gap-2 text-[#e6dfdc]">
+        <div
+          aria-live="polite"
+          className="px-4 py-2 bg-[#131722] border-b border-[#d92b38]/35 flex items-center justify-between text-xs shrink-0"
+        >
+          <span className="flex items-center gap-2 text-[#f4f1ee]">
             {updaterStatus.state === 'downloading' ? (
               <>
-                <Download className="w-3.5 h-3.5 text-[#f5b316]" strokeWidth={1.8} />
+                <Download className="w-3.5 h-3.5 text-[#ffd86b]" strokeWidth={1.8} aria-hidden="true" />
                 <span className="tabular-nums">
                   Descargando actualización de NRLauncher
-                  {updaterStatus.percent !== undefined ? ` (${updaterStatus.percent}%)` : ''}...
+                  {updaterStatus.percent !== undefined ? ` (${updaterStatus.percent}%)` : ''}…
                 </span>
               </>
             ) : (
               <>
-                <RefreshCw className="w-3.5 h-3.5 text-[#f5b316] animate-spin" strokeWidth={1.8} />
+                <RefreshCw className="w-3.5 h-3.5 text-[#3ddc84] animate-spin" strokeWidth={1.8} aria-hidden="true" />
                 <span>
-                  NRLauncher v{updaterStatus.version} descargado — instalando automáticamente...
+                  NRLauncher v{updaterStatus.version} descargado — instalando automáticamente…
                 </span>
               </>
             )}
           </span>
           {updaterStatus.state === 'downloaded' && (
             <button
+              type="button"
               onClick={() => window.nrAPI.installUpdateNow()}
-              className="mc-btn-gold h-7 px-3 rounded-[2px] text-[#0b0a0a] font-bold text-[11px] uppercase tracking-wide"
+              className="nr-btn-gold h-7 px-3 text-[#090b10] font-bold text-[11px] uppercase tracking-wide"
             >
               Reiniciar e instalar
             </button>
@@ -227,7 +231,7 @@ export function App(): JSX.Element {
           links={manifest.links}
         />
 
-        <main key={activeTab} className="nr-view-enter flex-1 flex flex-col overflow-hidden bg-[#141313]">
+        <main key={activeTab} className="nr-view-enter flex-1 flex flex-col overflow-hidden nr-grid-bg">
           {activeTab === 'home' && (
             <HomeView
               profile={selectedProfile}

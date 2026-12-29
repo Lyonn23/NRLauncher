@@ -4,18 +4,31 @@
 
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --bg-mc-dark: #141313;
-  --bg-mc-rail: #1b1a1a;
-  --bg-mc-panel: #222020;
-  --bg-mc-elevated: #2a2727;
-  --border-mc: #332f2f;
-  --border-mc-dark: #0b0a0a;
-  --nr-crimson: #c82828;
-  --nr-crimson-hover: #dc3232;
-  --nr-gold: #f5b316;
+  --nr-bg: #090b10;
+  --nr-titlebar: #07090d;
+  --nr-rail: #0c0f16;
+  --nr-surface: #0f1219;
+  --nr-panel: #131722;
+  --nr-elevated: #1a202e;
+  --nr-border: rgba(255, 255, 255, 0.085);
+  --nr-border-strong: rgba(255, 255, 255, 0.16);
+  --nr-crimson: #d92b38;
+  --nr-coral: #ff6b74;
+  --nr-gold: #ffd86b;
+  --nr-emerald: #3ddc84;
+  --nr-text: #f4f1ee;
+  --nr-muted: #b0abb4;
+  --nr-subtle: #787482;
+  --font-display: 'Barlow Condensed', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-pixel: 'Silkscreen', 'JetBrains Mono', monospace;
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   html,
   body,
   #root {
@@ -23,21 +36,31 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: var(--bg-mc-dark);
-    color: #f4f0ed;
+    background-color: var(--nr-bg);
+    color: var(--nr-text);
+    font-family: var(--font-sans);
     user-select: none;
   }
 
   input,
   textarea {
-    caret-color: var(--nr-gold);
+    caret-color: var(--nr-coral);
   }
 
   button:focus-visible,
   input:focus-visible {
-    outline: 2px solid var(--nr-gold);
+    outline: 2px solid var(--nr-coral);
     outline-offset: 2px;
   }
+}
+
+.font-display-nr {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-pixel-nr {
+  font-family: var(--font-pixel);
 }
 
 .titlebar-drag {
@@ -52,101 +75,108 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp blocky Minecraft-style scrollbar */
+/* Signature 28px midnight grid from ninjasrise.com */
+.nr-grid-bg {
+  background-color: var(--nr-bg);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.016) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.016) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Dark custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #141313;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #383434;
-  border: 1px solid #141313;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4e4747;
+  background: rgba(217, 43, 56, 0.5);
 }
 
-/* Minecraft Vanilla beveled buttons */
-.mc-btn-play {
+/* Official Ninja's Rise beveled buttons (4px radius, compositor-only transitions) */
+.nr-btn-primary {
   position: relative;
   overflow: hidden;
-  background-color: #c82828;
-  border: 2px solid #090808;
+  background: linear-gradient(180deg, #e23240 0%, #c1202d 100%);
+  border: 1px solid rgba(255, 130, 138, 0.42);
+  border-radius: 4px;
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.36),
-    0 6px 18px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.34);
   transition:
-    transform 100ms var(--ease-out),
+    transform 120ms var(--ease-out),
+    filter 140ms ease;
+}
+
+.nr-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.nr-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.nr-btn-gold {
+  background: linear-gradient(180deg, #f5c33b 0%, #d4960d 100%);
+  border: 1px solid rgba(255, 230, 150, 0.5);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+  transition:
+    transform 120ms var(--ease-out),
+    filter 140ms ease;
+}
+
+.nr-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.nr-btn-gold:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.nr-btn-surface {
+  background-color: #151923;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+  transition:
+    transform 120ms var(--ease-out),
     background-color 140ms ease,
-    box-shadow 140ms ease;
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
-.mc-btn-play:hover:not(:disabled) {
-  background-color: #dc3232;
+.nr-btn-surface:hover:not(:disabled) {
+  background-color: #1c2230;
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
-.mc-btn-play:active:not(:disabled) {
-  transform: translate3d(0, 2px, 0);
-  box-shadow:
-    inset 0 2px 0 rgba(0, 0, 0, 0.25),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
-    0 2px 6px rgba(0, 0, 0, 0.4);
+.nr-btn-surface:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-.mc-btn-gold {
-  background-color: #e5a312;
-  border: 2px solid #090808;
-  box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.3);
-  transition:
-    transform 100ms var(--ease-out),
-    background-color 140ms ease;
-}
-
-.mc-btn-gold:hover:not(:disabled) {
-  background-color: #f5b316;
-}
-
-.mc-btn-gold:active:not(:disabled) {
-  transform: translate3d(0, 2px, 0);
-}
-
-.mc-btn-stone {
-  background-color: #2b2828;
-  border: 1px solid #423c3c;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.35);
-  transition:
-    transform 100ms var(--ease-out),
-    background-color 140ms ease,
-    border-color 140ms ease;
-}
-
-.mc-btn-stone:hover:not(:disabled) {
-  background-color: #363232;
-  border-color: #574f4f;
-}
-
-.mc-btn-stone:active:not(:disabled) {
-  transform: translate3d(0, 1px, 0);
-}
-
-/* Custom blocky range slider */
+/* Custom range slider with filled progress track */
 input[type='range'].nr-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 6px;
-  background: #141313;
-  border: 1px solid #383434;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   outline: none;
 }
 
@@ -154,22 +184,52 @@ input[type='range'].nr-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
-  height: 18px;
-  background: #d8cfcc;
-  border: 2px solid #090808;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+  height: 16px;
+  border-radius: 3px;
+  background: #f4f1ee;
+  border: 2px solid #090b10;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
   cursor: pointer;
+  transition: transform 130ms var(--ease-out), background-color 130ms ease;
 }
 
 input[type='range'].nr-range::-webkit-slider-thumb:hover {
-  background: #f5b316;
+  background: #ff6b74;
+  transform: scale(1.1);
+}
+
+/* Large list virtualization without extra libraries */
+.nr-mod-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 52px;
+}
+
+/* Kubai Duotone Icon Hover Micro-Motions (compositor-only transform) */
+.nr-duotone-icon .nr-ico-lift,
+.nr-duotone-icon .nr-ico-spin,
+.nr-duotone-icon .nr-ico-nudge {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .group:hover .nr-duotone-icon .nr-ico-lift {
+    transform: translateY(-1.2px);
+  }
+  .group:hover .nr-duotone-icon .nr-ico-spin {
+    transform: rotate(35deg);
+  }
+  .group:hover .nr-duotone-icon .nr-ico-nudge {
+    transform: translateX(1.2px);
+  }
 }
 
 /* Smooth GPU transitions */
 @keyframes nr-view-in {
   from {
     opacity: 0;
-    transform: translate3d(14px, 0, 0);
+    transform: translate3d(12px, 0, 0);
   }
   to {
     opacity: 1;
@@ -227,7 +287,7 @@ input[type='range'].nr-range::-webkit-slider-thumb:hover {
 }
 
 .nr-view-enter {
-  animation: nr-view-in 240ms var(--ease-out) both;
+  animation: nr-view-in 220ms var(--ease-out) both;
 }
 
 .nr-stagger-1 {
@@ -252,12 +312,14 @@ input[type='range'].nr-range::-webkit-slider-thumb:hover {
 
 .nr-hero-active {
   animation: nr-ken-burns 8s linear forwards;
-  will-change: transform, opacity;
+}
+
+.nr-hero-paused {
+  animation-play-state: paused;
 }
 
 .nr-nav-indicator {
   transition: transform 220ms var(--ease-out);
-  will-change: transform;
 }
 
 .nr-progress-sheen {
@@ -291,10 +353,13 @@ input[type='range'].nr-range::-webkit-slider-thumb:hover {
     animation: none;
   }
 
-  .mc-btn-play:active:not(:disabled),
-  .mc-btn-gold:active:not(:disabled),
-  .mc-btn-stone:active:not(:disabled),
-  .nr-press:active:not(:disabled) {
+  .nr-btn-primary:active:not(:disabled),
+  .nr-btn-gold:active:not(:disabled),
+  .nr-btn-surface:active:not(:disabled),
+  .nr-press:active:not(:disabled),
+  .group:hover .nr-duotone-icon .nr-ico-lift,
+  .group:hover .nr-duotone-icon .nr-ico-spin,
+  .group:hover .nr-duotone-icon .nr-ico-nudge {
     transform: none;
   }
 }
